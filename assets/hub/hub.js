@@ -1,4 +1,4 @@
-/* Research library hub: renders deck + shelf from window.LIBRARY. */
+/* Offer library hub: renders deck + shelf from window.LIBRARY. */
 (function () {
   "use strict";
   var LIB = window.LIBRARY || [];
@@ -6,8 +6,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-  var url = function (e) { return "/research/" + e.slug + "/"; };
-  var thumb = function (e) { return "/research/assets/thumbs/" + e.slug + ".jpg"; };
+  var url = function (e) { return "/" + e.slug + "/"; };
+  var thumb = function (e) { return "/assets/thumbs/" + e.slug + ".jpg"; };
   var statusChip = function (e) { return e.status === "draft" ? '<span class="chip draft">Draft</span>' : '<span class="chip g">Ready to send</span>'; };
 
   // totals
@@ -27,9 +27,9 @@
     s.className = "slide"; s.id = "slide-" + e.slug; s.hidden = true;
     s.setAttribute("aria-roledescription", "slide"); s.setAttribute("aria-label", (i + 1) + " of " + LIB.length + ": " + e.company);
     s.innerHTML =
-      '<a class="frame" href="' + url(e) + '" aria-label="Open the ' + esc(e.company) + ' research file">' +
+      '<a class="frame" href="' + url(e) + '" aria-label="Open the ' + esc(e.company) + ' offer page">' +
         '<div class="frame-bar"><i></i><i></i><i></i><span>tagthosegtm.vercel.app' + url(e) + "</span></div>" +
-        '<img src="' + thumb(e) + '" alt="First screen of the ' + esc(e.company) + ' research file" width="1200" height="750" loading="' + (i === 0 ? "eager" : "lazy") + '">' +
+        '<img src="' + thumb(e) + '" alt="First screen of the ' + esc(e.company) + ' offer page" width="1200" height="750" loading="' + (i === 0 ? "eager" : "lazy") + '">' +
       "</a>" +
       '<div class="info">' +
         '<div class="row"><span class="label">' + esc(e.file) + '</span><span class="chip">' + esc(e.sector) + "</span>" + statusChip(e) + "</div>" +
@@ -39,7 +39,7 @@
         "<div><dt>Markets</dt><dd>" + esc(e.markets) + "</dd></div>" +
         "<div><dt>Sources</dt><dd>" + esc(e.sources) + " public sources, footnoted</dd></div></dl>" +
         '<div class="kstats">' + (e.stats || []).slice(0, 3).map(function (k) { return "<div><b>" + esc(k.v) + "</b><span>" + esc(k.l) + "</span></div>"; }).join("") + "</div>" +
-        '<div class="cta-row"><a class="btn btn-primary" href="' + url(e) + '">Open research file <svg><use href="#i-arrow"/></svg></a>' +
+        '<div class="cta-row"><a class="btn btn-primary" href="' + url(e) + '">Open offer page <svg><use href="#i-arrow"/></svg></a>' +
         '<button type="button" class="btn btn-ghost" data-copy="' + url(e) + '"><svg><use href="#i-link"/></svg>Copy link</button><span class="copied" aria-live="polite"></span></div>' +
       "</div>";
     slides.appendChild(s);
@@ -89,7 +89,7 @@
   for (var j = 0; j < EMPTY; j++) {
     var s = document.createElement("div");
     s.className = "slot";
-    s.innerHTML = '<div><svg aria-hidden="true"><use href="#g-plus"/></svg></div><div><b>Empty slot</b><span>Next research file goes here</span></div>';
+    s.innerHTML = '<div><svg aria-hidden="true"><use href="#g-plus"/></svg></div><div><b>Empty slot</b><span>Next offer page goes here</span></div>';
     grid.appendChild(s);
   }
 

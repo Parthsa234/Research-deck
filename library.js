@@ -1,7 +1,7 @@
 /* ==========================================================
    Research library: the single list the hub page reads.
-   To add a page: build it at /research/<slug>/index.html,
-   save a 1200x750 screenshot to /research/assets/thumbs/<slug>.jpg,
+   To add a page: build it at /<slug>/index.html (built by tools/build.py),
+   save a 1200x750 screenshot to /assets/thumbs/<slug>.jpg,
    then add one object below. Order here = order in the deck.
    Status: "ready" | "draft" (drafts show a badge).
    ========================================================== */
