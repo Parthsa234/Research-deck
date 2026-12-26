@@ -7,19 +7,14 @@ Each dict below becomes one page at /<slug>/index.html when you run:
 
 Rules for the copy (from the sales lead):
   - Sell the offer. Don't tell the client what they already know about themselves.
-  - Max 9 sections. Pain points live inside the solution cards, not in a section of their own.
+  - Max 9 sections. Pain points live inside the "what changes" slide, not in one of their own.
   - Make clear we need nothing from their team: no leads, MQLs or SQLs, no CRM, no lists.
   - Outreach runs under a separate, neutral brand. Their company name, their product
     name and their clients' names never appear in it.
   - Their reps only step in once a lead is qualified.
 
-Inline markup allowed in strings: <em>, <b>, and <v>Variable</v> for message placeholders.
+Inline markup allowed in strings: , <b>, and <v>Variable</v> for message placeholders.
 """
-
-COMMON_TEAM = {
-    "D": ("Dai", "GTM Strategist"),
-    "M": ("Mubarak", "GTM Engineer"),
-}
 
 ACCOUNTS = [
     # ------------------------------------------------------------------ FORMIDIUM
@@ -27,13 +22,9 @@ ACCOUNTS = [
         "slug": "formidium",
         "company": "Formidium",
         "prepared_for": "Formidium sales leadership",
-        "accent": "#5b8cff",
-        "accent2": "#9db8ff",
         "title": "New fund managers for your AEs",
-        "eyebrow": "A 90-day outbound offer for Formidium",
-        "headline": "New fund managers on your AEs' calendars, <em>every week, for 90 days.</em>",
+        "headline": "New fund managers on your AEs' calendars, every week, for 90 days.",
         "sub": "We find fund managers the week they file, start the conversation under our own neutral brand, and hand your AEs a qualified call. Your team doesn't send us anything.",
-        "rotating": ["New fund GPs", "Fund CFOs", "Emerging managers", "Family-office directors", "SPV leads"],
         "commit": "40",
         "unit": "SQLs",
         "unit_long": "sales-qualified leads",
@@ -107,7 +98,6 @@ ACCOUNTS = [
             ("Tier 3: Europe", 9, 12, "live", "For the London team"),
             ("SQLs to your AEs", 3, 12, "out", "Same day, weekly report"),
         ],
-        "stats": [("40", "SQLs, minimum", "Measured against the definition you sign off"), ("90", "days", "Setup in two weeks, live from week 3"), ("0", "days handoff delay", "Same business day, with the filing")],
         "calc": {"mode": "revenue", "sqls": 40, "show": 80, "close": 15, "value": 17000, "value_label": "Annual revenue per client",
                  "value_note": "Our estimate: about $450 per fund × 3.2 funds × 12", "years": 4, "metric": "Year-1 revenue", "metric_years": "4-year value"},
         "upside": "The maths holds only if a client brings several funds. If $450 a month is the whole client, the return is 1.4x–1.8x over four years. That's the first thing we'd check with you.",
@@ -120,7 +110,7 @@ ACCOUNTS = [
             ("Could this clash with our referral partners?", "We only skip referred deals if you tell us about them. Send a do-not-contact list if you want one."),
             ("What if your revenue estimate is wrong?", "We check it with you on the first call and adjust the SQL commitment or the price."),
         ],
-        "next_title": "20 minutes with your sales lead. <em>We bring the plan.</em>",
+        "next_title": "20 minutes with your sales lead. We bring the plan.",
         "next_text": "We'll walk through the offer, redo the maths with your real numbers, and agree a start date. If the economics don't work, we'll say so.",
     },
 
@@ -129,13 +119,9 @@ ACCOUNTS = [
         "slug": "vcp",
         "company": "VCP Ventures",
         "prepared_for": "the VCP deal team",
-        "accent": "#f2b347",
-        "accent2": "#ffd88c",
         "title": "Thesis-fit founders for your deal team",
-        "eyebrow": "A 90-day founder-sourcing offer for VCP Ventures",
-        "headline": "Thesis-fit founders on your calendar <em>before they price a round.</em>",
+        "headline": "Thesis-fit founders on your calendar before they price a round.",
         "sub": "We find operators about to build, open a quiet peer conversation under a neutral brand, and introduce the ones who fit. Your team doesn't send us anything.",
-        "rotating": ["Operators leaving breakout companies", "Sports-tech founders", "Media and creator founders", "Pre-seed B2B builders"],
         "commit": "20",
         "unit": "introductions",
         "unit_long": "thesis-fit founder introductions",
@@ -190,12 +176,12 @@ ACCOUNTS = [
         "markets": ["New York", "Miami", "Bay Area", "Los Angeles", "Austin"],
         "buyers": "Founders and operators only. Anyone who doesn't want a large-stake partner is filtered out at vetting.",
         "messages": [
-            ("LinkedIn note", "Operator who just left <v>Company</v>", None,
-             "<v>Name</v>, saw you left <v>Company</v> after <v>X</v> years. If you're building in <v>space</v>, I'd like to hear what you're seeing. No pitch, no deck.",
-             "Sent from the neutral brand, never as the fund."),
             ("Email · step 1", "Founder", "what you're building after <v>Company</v>",
              "Hi <v>Name</v>, we map founders building in <v>sector</v> before they raise.<br><br>Your time scaling <v>function</v> at <v>Company</v> is the background the investors we work with look for. If you're early and thinking about how much to raise, a 15-minute conversation may be useful, well before any round.",
              "Approved by your deal team before launch."),
+            ("LinkedIn note", "Operator who just left <v>Company</v>", None,
+             "<v>Name</v>, saw you left <v>Company</v> after <v>X</v> years. If you're building in <v>space</v>, I'd like to hear what you're seeing. No pitch, no deck.",
+             "Sent from the neutral brand, never as the fund."),
             ("Email · step 2", "Same thread", "Re: what you're building after <v>Company</v>",
              "One thing founders tell us: the hardest part isn't the first check, it's raising again every 12 months.<br><br>Some investors now fund much larger day-one rounds and help hire the team, in return for a bigger stake. If that trade-off is interesting, I'll make the introduction.",
              "The handoff: the fund is named only once the founder wants the introduction."),
@@ -210,7 +196,6 @@ ACCOUNTS = [
             ("Tech-enabled B2B and B2C", 9, 12, "live", "Month-3 review"),
             ("Introductions to your team", 3, 12, "out", "Within one day, weekly report"),
         ],
-        "stats": [("20", "founder introductions, minimum", "Each one vetted against criteria you set"), ("90", "days", "Setup in two weeks, live from week 3"), ("1", "day to your partner, at most", "As a one-page founder brief")],
         "calc": {"mode": "vc", "sqls": 20, "show": 80, "stake": 50},
         "upside": "There's no honest revenue maths for a fund, so we won't invent any. We need one of about 16 founder meetings to become a company you'd want to own a large share of.",
         "upside_label": "Return logic",
@@ -222,7 +207,7 @@ ACCOUNTS = [
             ("How many introductions can we actually take?", "We ask about your current deal pace on the call and size the number to it."),
             ("Do you need our pipeline?", "No. If you send a list of companies you're already talking to, we'll skip them. It's optional."),
         ],
-        "next_title": "20 minutes with your deal team. <em>We bring the plan.</em>",
+        "next_title": "20 minutes with your deal team. We bring the plan.",
         "next_text": "We'll walk through the offer, size the introductions to your deal pace, and agree a start date. If it doesn't fit how you invest, we'll say so.",
     },
 
@@ -231,13 +216,9 @@ ACCOUNTS = [
         "slug": "lucidya",
         "company": "Lucidya",
         "prepared_for": "William O'Neill and Khaled Sharaf",
-        "accent": "#22c7a9",
-        "accent2": "#8af0dc",
         "title": "More Gulf CX pipeline for your AEs",
-        "eyebrow": "A 90-day Gulf outbound offer for Lucidya",
-        "headline": "More Gulf CX pipeline for your AEs, <em>without touching your brand.</em>",
+        "headline": "More Gulf CX pipeline for your AEs, without touching your brand.",
         "sub": "We catch Saudi and Dubai CX buyers when something changes, open the conversation with an insight under a neutral brand, and hand your AE a qualified meeting. Your team doesn't send us anything.",
-        "rotating": ["Heads of CX", "Chief Digital Officers", "Contact-centre directors", "VPs of Brand"],
         "commit": "30",
         "unit": "SQLs",
         "unit_long": "sales-qualified leads",
@@ -311,7 +292,6 @@ ACCOUNTS = [
             ("Full run across tiers", 9, 12, "live", "Month-3 review"),
             ("SQLs to your territory AEs", 3, 12, "out", "Same day, weekly report"),
         ],
-        "stats": [("30", "SQLs, minimum", "Measured against the definition you sign off"), ("90", "days", "Setup in two weeks, live from week 3"), ("0", "days handoff delay", "Same business day, to the territory AE")],
         "calc": {"mode": "revenue", "sqls": 30, "show": 80, "close": 15, "value": 30000, "value_label": "First-year contract value",
                  "value_note": "Our estimate; enterprise and AI Agent deals run nearer $50K", "years": 0, "metric": "Year-1 new ARR"},
         "upside": "At $50K first-year value, typical of enterprise or AI Agent deals, the same 3–4 logos are worth $150K–$200K: 2.5x–3.3x the fee. CX contracts renew, so the multi-year value is higher still.",
@@ -324,7 +304,7 @@ ACCOUNTS = [
             ("What about long government cycles?", "Tiers 1 and 2 come first; semi-government is chosen selectively."),
             ("What if your $30K estimate is wrong?", "We redo the maths with your numbers on the first call."),
         ],
-        "next_title": "20 minutes with Khaled and William. <em>We bring the plan.</em>",
+        "next_title": "20 minutes with Khaled and William. We bring the plan.",
         "next_text": "We'll walk through the offer, redo the maths with your real contract values, and agree a start date. If the economics don't work, we'll say so.",
     },
 
@@ -333,13 +313,9 @@ ACCOUNTS = [
         "slug": "creware",
         "company": "Creware Technologies",
         "prepared_for": "Arpit Soni and the Creware team",
-        "accent": "#9b7bff",
-        "accent2": "#c9b8ff",
         "title": "International clients for Creware",
-        "eyebrow": "A 90-day international outbound offer for Creware",
-        "headline": "International clients for Creware, <em>led by your voice-agent result.</em>",
+        "headline": "International clients for Creware, led by your <span class='nb'>voice-agent</span> result.",
         "sub": "We find US, Canadian and UK companies the week they show a need, open the conversation under a neutral brand, and hand your team a booked scoping call. Your team doesn't send us anything.",
-        "rotating": ["VPs of Operations", "RevOps leaders", "CTOs", "Funded founders"],
         "commit": "30",
         "unit": "SQLs",
         "unit_long": "sales-qualified leads",
@@ -396,12 +372,12 @@ ACCOUNTS = [
             ("Email · Play 1", "VP Operations at <v>Company</v>", "the 6 setter roles at <v>Company</v>",
              "Hi <v>Name</v>, saw <v>Company</v> is hiring six appointment setters.<br><br>Before you do: one AI voice-agent campaign we know of made 665 calls with an 81% connect rate, followed up on WhatsApp and wrote every outcome back to the CRM.<br><br>Worth testing on one queue before you hire all six?",
              "Result first, offered as a pilot on one calling queue."),
-            ("Email · Play 2", "Founder or CTO at <v>Startup</v>", "building after the round",
-             "Congrats on the round, <v>Name</v>.<br><br>If the roadmap is ahead of hiring, a dedicated team can start about 24 hours after scope is agreed and work in fortnightly sprints, at offshore rates.<br><br>Want a 20-minute scoping call?",
-             "Speed and fit lead, not price."),
             ("LinkedIn note", "Head of Sales Ops at <v>Company</v>", None,
              "<v>Name</v>, saw <v>Company</v> is scaling its calling team. We've seen AI voice agents take the first pass on outbound calls. Happy to share what worked.",
              "A first touch only: short, no pitch."),
+            ("Email", "Same thread", "Re: the 6 setter roles at <v>Company</v>",
+             "The pilot is small on purpose: one calling queue, your script, every outcome written back to your CRM. You compare it with your own team's numbers and decide.<br><br>If that's worth 20 minutes, <v>our lead</v> can scope it with you this week.",
+             "The handoff: your lead is named here, and the call is yours."),
         ],
         "card_title": "SQL card",
         "card": [("Who", "<v>Name</v>, VP Operations"), ("Company", "US lender · 220 staff"), ("Signal", "Hiring 6 appointment setters"),
@@ -413,7 +389,6 @@ ACCOUNTS = [
             ("Play 3: Salesforce, plus the UK", 9, 12, "live", "Once a case study exists"),
             ("SQLs to your team", 3, 12, "out", "Same day, weekly report"),
         ],
-        "stats": [("30", "SQLs, minimum", "Each one agreed to a scoping call"), ("90", "days", "Setup in two weeks, live from week 3"), ("0", "days handoff delay", "Same business day, with the thread")],
         "calc": {"mode": "revenue", "sqls": 30, "show": 80, "close": 15, "value": 25000, "value_label": "First engagement value",
                  "value_note": "Our estimate; we'll replace it with your real average", "years": 0, "metric": "First-project revenue"},
         "upside": "First projects are the floor. A client who moves to a monthly team, managed services or a follow-on build keeps paying after the first engagement.",
@@ -426,7 +401,7 @@ ACCOUNTS = [
             ("Do you need references?", "Two or three named references help before launch. Everything else we source ourselves."),
             ("Do you need our client list?", "No. If you send one, we'll skip those companies. It's optional."),
         ],
-        "next_title": "20 minutes with Arpit. <em>We bring the plan.</em>",
+        "next_title": "20 minutes with Arpit. We bring the plan.",
         "next_text": "We'll walk through the offer, redo the maths with your real deal sizes, and agree a start date. If the scope or price doesn't fit, we'll say so.",
     },
 ]

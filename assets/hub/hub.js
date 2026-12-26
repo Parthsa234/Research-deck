@@ -37,7 +37,7 @@
         '<p class="head">' + esc(e.headline) + "</p>" +
         "<dl><div><dt>Prepared for</dt><dd>" + esc(e.preparedFor) + "</dd></div>" +
         "<div><dt>Markets</dt><dd>" + esc(e.markets) + "</dd></div>" +
-        "<div><dt>Sources</dt><dd>" + esc(e.sources) + " public sources, footnoted</dd></div></dl>" +
+        "<div><dt>Format</dt><dd>9 slides. Arrow keys to move, F for full screen</dd></div></dl>" +
         '<div class="kstats">' + (e.stats || []).slice(0, 3).map(function (k) { return "<div><b>" + esc(k.v) + "</b><span>" + esc(k.l) + "</span></div>"; }).join("") + "</div>" +
         '<div class="cta-row"><a class="btn btn-primary" href="' + url(e) + '">Open offer page <svg><use href="#i-arrow"/></svg></a>' +
         '<button type="button" class="btn btn-ghost" data-copy="' + url(e) + '"><svg><use href="#i-link"/></svg>Copy link</button><span class="copied" aria-live="polite"></span></div>' +

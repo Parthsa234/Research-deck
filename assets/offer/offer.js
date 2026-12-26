@@ -1,242 +1,190 @@
-/* Account offer pages · behaviour.
-   Effects adapted from React Bits (MIT + Commons Clause, (c) David Haz,
-   https://github.com/DavidHDev/react-bits), ported to plain JS for this site:
-   BlurText, RotatingText, CountUp, SpotlightCard, AnimatedList, DotGrid. */
+/* Offer deck behaviour: slide navigation, the cover field, the outreach sequence, the return calculator. */
 (function () {
   "use strict";
-  var motion = document.documentElement.classList.contains("motion");
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement, motion = root.classList.contains("motion");
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
 
-  /* ---------- BlurText: split the headline into words ---------- */
-  $$(".blur-text").forEach(function (el) {
-    var i = 0;
-    var walk = function (node) {
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          var frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            var s = document.createElement("span");
-            s.className = "w"; s.style.setProperty("--i", i++); s.textContent = part;
-            frag.appendChild(s);
-          });
-          n.parentNode.replaceChild(frag, n);
-        } else if (n.nodeType === 1) { walk(n); }
-      });
-    };
-    walk(el);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
-  });
-
-  /* ---------- RotatingText ---------- */
-  $$(".rot").forEach(function (rot) {
-    var words = $$(".rot-word", rot), k = 0;
-    if (!words.length) return;
-    words[0].classList.add("on");
-    if (!motion || words.length < 2) return;
-    setInterval(function () {
-      var cur = words[k]; k = (k + 1) % words.length; var nxt = words[k];
-      cur.classList.remove("on"); cur.classList.add("off");
-      nxt.classList.remove("off"); nxt.classList.add("on");
-      setTimeout(function () { cur.classList.remove("off"); }, 600);
-    }, 2400);
-  });
-
-  /* ---------- reveal on scroll ---------- */
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("in");
-      if (e.target.hasAttribute("data-count")) countUp(e.target);
-      io.unobserve(e.target);
-    });
-  }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" }) : null;
-  $$("[data-reveal], [data-flow], [data-count]").forEach(function (el, idx) {
-    var sib = el.parentElement ? $$(":scope > [data-reveal]", el.parentElement).indexOf(el) : 0;
-    if (sib > 0) el.style.setProperty("--d", Math.min(sib, 6) * 80 + "ms");
-    if (io) io.observe(el); else el.classList.add("in");
-  });
-
-  /* ---------- CountUp ---------- */
-  function countUp(el) {
-    var to = parseFloat(el.getAttribute("data-count"));
-    if (!motion || !isFinite(to) || to === 0) return;
-    var t0 = null, dur = 1400;
-    var step = function (t) {
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(to * e);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
-  /* ---------- SpotlightCard ---------- */
-  document.addEventListener("pointermove", function (ev) {
-    var card = ev.target.closest && ev.target.closest(".spot");
-    if (!card) return;
-    var r = card.getBoundingClientRect();
-    card.style.setProperty("--mx", ev.clientX - r.left + "px");
-    card.style.setProperty("--my", ev.clientY - r.top + "px");
-  }, { passive: true });
-
-  /* ---------- nav: solid on scroll, progress, active link ---------- */
-  var nav = $("#nav"), bar = $("#progress"), links = $$(".nav-links a");
-  var sections = links.map(function (a) { return $(a.getAttribute("href")); });
-  var onScroll = function () {
-    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    nav.classList.toggle("solid", y > 40);
-    if (bar) bar.style.width = (h > 0 ? (y / h) * 100 : 0) + "%";
-    var cur = -1;
-    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
-    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  // One mark per account, drawn on a 24-unit square. Used on the cover and in the return slide.
+  var GLYPH = {
+    doc: "M5 2h10l4 4v16H5zM15 2v4h4M8.5 11h7M8.5 15h7",
+    person: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3.5 21.5c0-4.6 3.6-7 8.5-7s8.5 2.4 8.5 7z",
+    bubble: "M2.5 3.5h19v13.5H12l-5 4.5V17H2.5z",
+    wave: "M3 9h3.4v6H3zM10.3 3h3.4v18h-3.4zM17.6 7H21v10h-3.4z"
   };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  /* ---------- AnimatedList: the hero feed ---------- */
-  var feed = $(".feed");
-  if (feed && motion) {
-    var items = $$(".feed-item", feed);
-    var visible = 4;
-    // Items waiting off-screen; the one that leaves at the bottom joins the back of the queue,
-    // so nothing shows twice at once.
-    var queue = items.filter(function (it, i) { if (i >= visible) { it.remove(); return true; } return false; });
-    var ticks = { signals: $('[data-tick="signals"]'), convos: $('[data-tick="convos"]'), sqls: $('[data-tick="sqls"]') };
-    var bump = function (el, by) { if (el) el.textContent = parseInt(el.textContent, 10) + by; };
-    setInterval(function () {
-      if (document.hidden || !queue.length) return;
-      var node = queue.shift();
-      node.classList.add("enter");
-      feed.insertBefore(node, feed.firstChild);
-      requestAnimationFrame(function () { requestAnimationFrame(function () { node.classList.remove("enter"); }); });
-      var kids = $$(".feed-item", feed);
-      if (kids.length > visible) { var gone = kids[kids.length - 1]; gone.remove(); queue.push(gone); }
-      bump(ticks.signals, 3 + Math.floor(Math.random() * 5));
-      if (Math.random() > 0.4) bump(ticks.convos, 1);
-      var st = node.querySelector(".badge").getAttribute("data-status");
-      if (/Qualified|booked|Intro/.test(st)) bump(ticks.sqls, 1);
-    }, 2600);
+  /* ---------- slides ---------- */
+  var slides = $$(".slide"), ticks = $$(".ticks a"), now = $("[data-now]"), title = $("[data-title]"), cur = 0;
+  function mark(i) {
+    cur = i;
+    ticks.forEach(function (t, k) { t.classList.toggle("on", k <= i); if (k === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
+    now.textContent = i + 1; title.textContent = slides[i].dataset.name;
+    $("[data-go='-1']").disabled = i === 0; $("[data-go='1']").disabled = i === slides.length - 1;
   }
-
-  /* ---------- DotGrid background (canvas) ---------- */
-  var cv = $(".dots");
-  if (cv && cv.getContext) {
-    var ctx = cv.getContext("2d"), W, H, dpr, mx = -999, my = -999, accent;
-    var gap = 28;
-    var size = function () {
-      dpr = Math.min(2, devicePixelRatio || 1);
-      W = cv.offsetWidth; H = cv.offsetHeight;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#5b8cff";
-      draw();
-    };
-    var draw = function () {
-      ctx.clearRect(0, 0, W, H);
-      for (var x = gap / 2; x < W; x += gap) for (var y = gap / 2; y < H; y += gap) {
-        var d = Math.hypot(x - mx, y - my), near = Math.max(0, 1 - d / 160);
-        ctx.fillStyle = near > 0 ? accent : "rgba(255,255,255,.13)";
-        ctx.globalAlpha = near > 0 ? 0.25 + near * 0.75 : 1;
-        ctx.beginPath(); ctx.arc(x, y, 1.1 + near * 1.8, 0, 6.283); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    };
-    var raf = 0;
-    var hero = cv.parentElement;
-    hero.addEventListener("pointermove", function (e) {
-      var r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
-      if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); });
-    }, { passive: true });
-    hero.addEventListener("pointerleave", function () { mx = my = -999; draw(); });
-    addEventListener("resize", size); size();
+  function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({ behavior: motion ? "smooth" : "auto", block: "start" }); }
+  function locate() {
+    var mid = innerHeight * 0.45, best = 0;
+    slides.forEach(function (s, i) { if (s.getBoundingClientRect().top <= mid) best = i; });
+    if (scrollY + innerHeight >= root.scrollHeight - 4) best = slides.length - 1;
+    mark(best);
   }
+  addEventListener("scroll", locate, { passive: true }); addEventListener("resize", locate); locate();
+  $$("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(cur + +b.dataset.go); }); });
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input,[role=tablist],.modal")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "f") present();
+  });
+  function present() { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen(); }
+  var pb = $("[data-present]"); if (root.requestFullscreen) pb.addEventListener("click", present); else pb.remove();
 
-  /* ---------- message tabs ---------- */
-  $$(".mail").forEach(function (box) {
-    var tabs = $$('[role="tab"]', box);
-    var select = function (t) {
-      tabs.forEach(function (x) {
-        var on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
-        $("#" + x.getAttribute("aria-controls")).hidden = !on;
-      });
-    };
-    tabs.forEach(function (t, i) {
-      t.addEventListener("click", function () { select(t); });
-      t.addEventListener("keydown", function (e) {
-        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (!d) return; var n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus();
-      });
+  var onEnter = {};
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in"); io.unobserve(e.target);
+      if (onEnter[e.target.id]) onEnter[e.target.id]();
     });
+  }, { rootMargin: "0px 0px -28% 0px" });
+  slides.forEach(function (s) { io.observe(s); });
+
+  /* ---------- cover: a market narrows to the leads we hand over ---------- */
+  (function () {
+    var fig = $(".field"), cfg = JSON.parse(fig.dataset.field), cv = $("canvas", fig), cx = cv.getContext("2d"), cap = $("figcaption b", fig);
+    var path = new Path2D(GLYPH[cfg.glyph]), W, H, marks = [], N = cfg.n, t0 = 0, raf = 0, visible = true;
+    var on = css("--on"), ink = css("--ink"), main = css("--main"), HOLD = 14;
+    var rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(4242);
+    function layout() {
+      var r = fig.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+      var foot = 84, right = Math.max(20, innerWidth * 0.05 > 80 ? 80 : innerWidth * 0.05), top = 28;
+      var iw = W - right, ih = H - foot - top, cell = Math.sqrt(iw * ih / (N * 7));
+      var cols = Math.floor(iw / cell), rows = Math.floor(ih / cell), cw = iw / cols, ch = ih / rows;
+      var gc = N === 30 ? 6 : N === 20 ? 4 : 5; if (iw > ih * 1.25) gc = N === 40 ? 8 : N === 20 ? 5 : 6;
+      var gr = Math.ceil(N / gc), g = Math.min(iw / gc, ih / gr), ox = (iw - g * gc) / 2, oy = top + (ih - g * gr) / 2;
+      marks = [];
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) marks.push({ x: x * cw + cw / 2, y: top + y * ch + ch / 2, s: Math.min(cw, ch) * 0.56, r: rnd(), d: rnd() });
+      marks.slice().sort(function (a, b) { return a.r - b.r; }).forEach(function (m, i) {
+        m.sig = i < N * 2.2; m.fit = i < N; m.lab = i < 3 ? i : -1;
+      });
+      marks.filter(function (m) { return m.fit; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; }).forEach(function (m, i) {
+        m.tx = ox + (i % gc + 0.5) * g; m.ty = oy + (Math.floor(i / gc) + 0.5) * g; m.ts = g * 0.66;
+      });
+    }
+    var ease = function (p) { p = Math.max(0, Math.min(1, p)); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+    function draw(t) {
+      cx.clearRect(0, 0, W, H);
+      var labels = [];
+      marks.forEach(function (m) {
+        var lit = m.sig ? ease((t - 1.2 - m.d * 1.6) / 0.35) : 0, out = m.fit ? 0 : ease((t - (m.sig ? 4.4 : 3.9) - m.d * 0.6) / 0.6);
+        var mv = m.fit ? ease((t - 5.6 - m.d * 0.7) / 1.1) : 0;
+        if (out >= 1) return;
+        var x = m.x, y = m.y, s = m.s;
+        if (m.fit) { x += (m.tx - x) * mv; y += (m.ty - y) * mv; s += (m.ts - s) * mv; }
+        cx.save(); cx.translate(x - s / 2, y - s / 2); cx.scale(s / 24, s / 24);
+        cx.globalAlpha = (0.5 + 0.5 * lit) * (1 - out);
+        cx.lineWidth = 1.7; cx.strokeStyle = lit > 0.5 ? (cfg.glyph === "person" ? ink : on) : on;
+        if (lit > 0) { cx.save(); cx.globalAlpha *= lit; cx.fillStyle = on; cx.fill(path); cx.restore(); if (cfg.glyph === "doc" && lit > 0.5) cx.strokeStyle = main; }
+        cx.stroke(path); cx.restore();
+        if (m.lab >= 0) { var a = Math.min(ease((t - 2.4 - m.lab * 0.5) / 0.3), 1 - ease((t - 5.3) / 0.3)); if (a > 0) labels.push([m, a, cfg.signals[m.lab]]); }
+      });
+      cx.font = "500 15px Poppins, sans-serif"; cx.textBaseline = "middle";
+      labels.forEach(function (l) {
+        var w = cx.measureText(l[2]).width + 24, x = Math.min(l[0].x + l[0].s * 0.8, W - w - 20), y = l[0].y;
+        cx.save(); cx.beginPath(); cx.rect(x, y - 17, w * l[1], 34); cx.clip();
+        cx.fillStyle = ink; cx.fillRect(x, y - 17, w, 34); cx.fillStyle = "#fff"; cx.fillText(l[2], x + 12, y + 1); cx.restore();
+      });
+      var step = t < 1.3 ? 0 : t < 4 ? 1 : t < 5.8 ? 2 : 3;
+      if (cap.textContent !== cfg.steps[step]) cap.textContent = cfg.steps[step];
+    }
+    function frame(ts) {
+      if (!visible) { raf = 0; return; }
+      if (!t0) t0 = ts; var t = (ts - t0) / 1000;
+      if (t > HOLD + 7) { t0 = ts; t = 0; }
+      draw(t); raf = requestAnimationFrame(frame);
+    }
+    function start() { layout(); if (!motion) { draw(99); return; } if (!raf) raf = requestAnimationFrame(frame); }
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && motion && !raf) raf = requestAnimationFrame(frame); }).observe(fig);
+    addEventListener("resize", function () { layout(); if (!motion) draw(99); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+  })();
+
+  /* ---------- what we run ---------- */
+  var tabs = $$(".d-tab"), wide = matchMedia("(min-width:1000px)");
+  function open(b, toggle) {
+    var was = b.getAttribute("aria-expanded") === "true";
+    tabs.forEach(function (o) {
+      var yes = o === b && !(toggle && was && !wide.matches);
+      o.setAttribute("aria-expanded", yes); $("#" + o.getAttribute("aria-controls")).classList.toggle("on", yes);
+    });
+  }
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () { open(b, true); });
+    b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && wide.matches && b.getAttribute("aria-expanded") !== "true") open(b); });
   });
 
-  /* ---------- return calculator ---------- */
-  var money = function (n) { return n >= 1e6 ? "$" + (n / 1e6).toFixed(n % 1e6 ? 2 : 0).replace(/\.?0+$/, "") + "M" : "$" + Math.round(n / 1000) + "K"; };
-  $$("[data-calc]").forEach(function (box) {
-    var cfg = JSON.parse(box.getAttribute("data-calc"));
-    var inputs = $$("input[data-k]", box);
-    var out = function (k, v) { var o = $('[data-o="' + k + '"]', box); if (o) o.textContent = v; };
-    var res = function (k, v) { var o = $('[data-r="' + k + '"]', box); if (o) o.textContent = v; };
-    var fun = function (i, pct, label) { var b = $('[data-f="' + i + '"]', box), l = $('[data-fl="' + i + '"]', box); if (b) b.style.width = Math.max(2, pct) + "%"; if (l) l.textContent = label; };
-    var run = function () {
-      var v = {};
-      inputs.forEach(function (inp) {
-        v[inp.getAttribute("data-k")] = parseFloat(inp.value);
-        var p = (inp.value - inp.min) / (inp.max - inp.min) * 100; inp.style.setProperty("--p", p + "%");
+  /* ---------- ten-day sequence: plays once, then it's yours ---------- */
+  var days = $$(".days button"), rail = $(".rail"), timer = 0;
+  function day(i) {
+    days.forEach(function (b, k) {
+      b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; b.classList.toggle("past", k < i);
+      $("#p" + k).hidden = k !== i;
+    });
+    rail.style.setProperty("--at", i === days.length - 1 ? "100%" : days[i].offsetLeft + 9 + "px");
+  }
+  function stop() { clearInterval(timer); timer = 0; }
+  days.forEach(function (b, i) {
+    b.addEventListener("click", function () { stop(); day(i); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      e.preventDefault(); stop(); var n = (i + d + days.length) % days.length; day(n); days[n].focus();
+    });
+  });
+  $(".desk").addEventListener("pointerenter", stop);
+  onEnter.outreach = function () {
+    if (!motion) return; var i = 0;
+    timer = setInterval(function () { i++; if (i >= days.length) { stop(); day(0); return; } day(i); }, 4200);
+  };
+
+  /* ---------- return ---------- */
+  (function () {
+    var box = $("[data-calc]"), c = JSON.parse(box.dataset.calc), units = $("[data-units]", box), sum = $("[data-sum]", box);
+    var usd = function (n) { return "$" + (n >= 1e6 ? (n / 1e6).toFixed(2).replace(/0$/, "") + "M" : Math.round(n / 1000) + "K"); };
+    var st = {}; $$("input", box).forEach(function (i) { st[i.dataset.k] = +i.value; });
+    var fmt = { show: "%", close: "%", stake: "%" };
+    function render() {
+      Object.keys(st).forEach(function (k) {
+        var o = $('[data-o="' + k + '"]', box); if (o) o.textContent = k === "value" ? "$" + st[k].toLocaleString("en-US") : st[k] + (fmt[k] || "");
       });
-      out("sqls", v.sqls); out("show", v.show + "%");
-      var meetings = v.sqls * v.show / 100;
-      res("meetings", "~" + Math.round(meetings));
-      if (cfg.mode === "vc") {
-        out("stake", v.stake + "%");
-        res("per", "$" + Math.round(cfg.fee / Math.max(1, meetings)).toLocaleString("en-US"));
-        var bar = $('[data-r="stakebar"]', box); if (bar) bar.style.width = v.stake + "%";
-        res("stakenote", "At a " + v.stake + "% stake, one added company carries the whole quarter.");
-        fun(0, 100, v.sqls + " introductions"); fun(1, v.show, Math.round(meetings) + " first meetings"); fun(2, 100 / v.sqls, "1 company you'd want to own");
-        return;
-      }
-      out("close", v.close + "%"); out("value", "$" + v.value.toLocaleString("en-US"));
-      var clients = meetings * v.close / 100, lo = Math.floor(clients), hi = Math.ceil(clients);
-      if (lo === hi) hi = lo; if (lo < 0) lo = 0;
-      res("clients", lo === hi ? String(lo) : lo + "–" + hi);
-      var rng = function (a, b) { return a === b ? money(a) : money(a) + "–" + money(b); };
-      var x = function (a, b) { var f = function (n) { return (n / cfg.fee).toFixed(1) + "x"; }; return (a === b ? f(a) : f(a) + "–" + f(b)) + " the fee"; };
-      res("rev", rng(lo * v.value, hi * v.value)); res("revx", x(lo * v.value, hi * v.value));
-      if (cfg.years) {
-        out("years", v.years);
-        res("life", rng(lo * v.value * v.years, hi * v.value * v.years)); res("lifex", x(lo * v.value * v.years, hi * v.value * v.years));
+      var held = Math.round(st.sqls * st.show / 100), won = c.mode === "vc" ? 0 : st.sqls * st.show / 100 * st.close / 100;
+      units.style.setProperty("--cols", st.sqls > 48 ? 16 : 10);
+      while (units.children.length > st.sqls) units.lastChild.remove();
+      while (units.children.length < st.sqls) units.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24"><path d="' + GLYPH[c.glyph] + '"/></svg>');
+      var w = Math.round(won);
+      Array.prototype.forEach.call(units.children, function (u, i) { u.setAttribute("class", i < w ? "u2" : i < held ? "u1" : ""); });
+      if (c.mode === "vc") {
+        sum.innerHTML = held + " founder meetings, at about " + usd(c.fee / held) + " each. You need one worth owning " + st.stake + "% of.<small>Against a " + usd(c.fee) + " fee over 90 days.</small>";
       } else {
-        res("pipe", money(v.sqls * v.value));
+        var rev = won * st.value, n = won < 10 ? (Math.round(won * 10) / 10) : w;
+        sum.innerHTML = held + " meetings, about " + n + " new clients, " + usd(rev) + " in " + (c.metric === "First-project revenue" ? "first-project revenue" : c.metric === "Year-1 new ARR" ? "year-one ARR" : "year-one revenue") + "." +
+          "<small>" + (rev / c.fee).toFixed(1) + "x the " + usd(c.fee) + " fee" + (st.years ? " in year one, and " + (rev * st.years / c.fee).toFixed(1) + "x (" + usd(rev * st.years) + ") if clients stay " + st.years + (st.years === 1 ? " year" : " years") : "") + ".</small>";
       }
-      fun(0, 100, v.sqls + " " + (cfg.unit || "SQLs")); fun(1, v.show, "~" + Math.round(meetings) + " held meetings"); fun(2, Math.max(4, clients / v.sqls * 100), (lo === hi ? lo : lo + "–" + hi) + " new clients");
-    };
-    inputs.forEach(function (i) { i.addEventListener("input", run); });
-    run();
-  });
+    }
+    $$("input", box).forEach(function (i) { i.addEventListener("input", function () { st[i.dataset.k] = +i.value; render(); }); });
+    render();
+  })();
 
-  /* ---------- video slot ---------- */
-  $$(".video").forEach(function (btn) {
-    var src = btn.getAttribute("data-video");
-    if (src) btn.setAttribute("data-has", "");
-    btn.addEventListener("click", function () {
-      if (!src) { var s = btn.querySelector(".video-soon"); if (s) { s.textContent = "Recording now"; } return; }
-      var wrap = document.createElement("div"); wrap.className = "video-frame"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", "Walkthrough video");
-      var media = /\.(mp4|webm)(\?|$)/.test(src) ? '<video src="' + src + '" controls autoplay playsinline></video>'
-        : '<iframe src="' + src + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Walkthrough video"></iframe>';
-      wrap.innerHTML = media + '<button type="button" aria-label="Close video"><svg><use href="#i-x"/></svg></button>';
-      var close = function () { wrap.remove(); btn.focus(); document.removeEventListener("keydown", esc); };
-      var esc = function (e) { if (e.key === "Escape") close(); };
-      wrap.addEventListener("click", function (e) { if (e.target === wrap || e.target.closest("button")) close(); });
-      document.addEventListener("keydown", esc);
-      document.body.appendChild(wrap); wrap.querySelector("button").focus();
-    });
+  /* ---------- video, print ---------- */
+  var vid = $(".vid");
+  vid.addEventListener("click", function () {
+    var src = vid.dataset.video; if (!src) return;
+    var m = document.createElement("div"); m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Walkthrough video");
+    var el = document.createElement(/\.mp4($|\?)/.test(src) ? "video" : "iframe"); el.src = src; el.allow = "autoplay; fullscreen"; if (el.tagName === "VIDEO") { el.controls = true; el.autoplay = true; }
+    var x = document.createElement("button"); x.type = "button"; x.textContent = "Close"; m.append(el, x); document.body.append(m); x.focus();
+    function close() { m.remove(); removeEventListener("keydown", k); vid.focus(); } function k(e) { if (e.key === "Escape") close(); }
+    x.addEventListener("click", close); m.addEventListener("click", function (e) { if (e.target === m) close(); }); addEventListener("keydown", k);
   });
-
-  /* ---------- one-page checklist as PDF ---------- */
-  $$("[data-print]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.body.classList.add("print-one");
-      setTimeout(function () { window.print(); document.body.classList.remove("print-one"); }, 50);
-    });
-  });
+  $("[data-print]").addEventListener("click", function () { print(); });
 })();

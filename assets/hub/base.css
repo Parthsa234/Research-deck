@@ -25,11 +25,11 @@
   --mute: #5a626d;
   --rule: rgba(13, 16, 20, 0.11);
   --rule-2: rgba(13, 16, 20, 0.22);
-  --mint: #3fd3af;
+  --mint: #ffc21a;
   --lime: var(--mint);
-  --hl: rgba(63, 211, 175, 0.42);
-  --ledger: #0b6b55;
-  --ledger-soft: #daf3ec;
+  --hl: rgba(255, 194, 26, 0.42);
+  --ledger: #7a5600;
+  --ledger-soft: #fff1c7;
   --amber: #8a4b06;
   --amber-soft: #f6ead6;
   --night: #111418;
