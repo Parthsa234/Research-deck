@@ -14,6 +14,8 @@ One tailored offer page per account, served at `/<slug>/` (e.g. `/creware/`). Th
 - `tools/deck.py`: who the pages are from (`BRAND`), what we deliver, client results, team, and each account's colours.
   Results come from the SparqLabs case study, company and pilot decks. Two clients there are name-withheld: keep them that way.
 
+Offer: the pages lead with the free 14-day pilot. No price and no promised number of leads or meetings.
+
 Design: a dark scrolling site whose layout follows deck.co (huge headline, a working window in a landscape, alternating rows).
 Copy, code, illustrations and colours are our own. Flat colour only, no gradients. The landscapes are drawn by `landscape()` in `tools/build.py`.
 

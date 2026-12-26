@@ -17,10 +17,8 @@ from urllib.parse import quote
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from accounts import ACCOUNTS  # noqa: E402
-from deck import BRAND, CASES, CLIENTS, DELIVERABLES, DISCLAIMER, LATE_TOUCHES, LOOK, QUOTES, TEAM_LEADS, TEAM_REST  # noqa: E402
+from deck import BRAND, CASES, CLIENTS, DELIVERABLES, DISCLAIMER, LATE_TOUCHES, LOOK, PILOT_FAQ, QUOTES, TEAM_LEADS, TEAM_REST  # noqa: E402
 
-FEE_MONTH = 20000
-MONTHS = 3
 esc = html.escape
 
 
@@ -109,13 +107,12 @@ def page(a):
     short = c.split()[0]
     reps = a["reps"]
     singular = reps.endswith("team")
-    mail = f'mailto:{BRAND["email"]}?subject={quote(f"{short}: 20 minutes on the 90-day offer")}'
-    fee_total = FEE_MONTH * MONTHS
-    calc = dict(a["calc"], fee=fee_total, unit=a["unit"], glyph=look["glyph"])
+    mail = f'mailto:{BRAND["email"]}?subject={quote(f"{short}: 14-day pilot call")}'
+    calc = dict(a["calc"], unit=a["unit"], glyph=look["glyph"])
     video = a.get("video", "")
     css_vars = ";".join(f"--{k}:{look[k]}" for k in ("accent", "on", "hi"))
     check = '<svg class="ck" aria-hidden="true"><use href="#i-check"/></svg>'
-    book = f'<a class="btn" href="{mail}">Book 20 minutes</a>'
+    book = f'<a class="btn" href="{mail}">Book your pilot call</a>'
 
     # hero window: the ten-day sequence
     late, m = LATE_TOUCHES[slug], a["messages"]
@@ -163,7 +160,7 @@ def page(a):
             _, _, label, who_, why = a["plays"][lane]
             lane += 1
             txt = f"{who_} {why}"
-        plan.append(f'<li class="{kind}"><div class="g-l"><b>{rich(label)}</b><p>{rich(txt)}</p></div><div class="g-t"><i style="--s:{s};--e:{e}"><span>Weeks {s} to {e}</span></i></div></li>')
+        plan.append(f'<li class="{kind}"><div class="g-l"><b>{rich(label)}</b><p>{rich(txt)}</p></div><div class="g-t"><i style="--s:{s};--e:{e}"><span>{"Free" if kind == "setup" else f"Weeks {s} to {e}"}</span></i></div></li>')
     weeks = "".join(f"<span>{w}</span>" for w in range(1, 13))
 
     # results
@@ -183,20 +180,20 @@ def page(a):
         sl = (slider("Founder introductions", "sqls", 10, 40, 1, calc["sqls"]) + slider("Founders who take the meeting", "show", 40, 100, 5, calc["show"])
               + slider("Your entry stake", "stake", 10, 80, 5, calc["stake"]))
         legend = '<li class="k0">Introduced</li><li class="k1">Met</li>'
-        m_title, m_sub = f"What {a['commit']} introductions look like", "Move the sliders to your own deal pace."
+        m_title, m_sub = "What the introductions could look like", "An example, not a promise. Move the sliders to your own deal pace."
     else:
-        sl = (slider(f'{a["unit"]} delivered', "sqls", 10, 80, 1, calc["sqls"]) + slider("Show rate", "show", 40, 100, 5, calc["show"])
+        sl = (slider(f'{a["unit"]} in a quarter', "sqls", 10, 80, 1, calc["sqls"]) + slider("Show rate", "show", 40, 100, 5, calc["show"])
               + slider("Close rate on held meetings", "close", 5, 40, 1, calc["close"])
               + slider(calc["value_label"], "value", 5000, 100000, 1000, calc["value"], calc["value_note"])
               + (slider("Years a client stays", "years", 1, 8, 1, calc["years"]) if calc.get("years") else ""))
         legend = '<li class="k0">Delivered</li><li class="k1">Meeting held</li><li class="k2">New client</li>'
-        m_title, m_sub = f"What {a['commit']} SQLs could be worth", "Show and close rates are planning assumptions, not promises. Move the sliders to your own numbers."
+        m_title, m_sub = "What the calls could be worth", "An example quarter, not a promise. Move the sliders to your own numbers."
 
     # team
     resp = {"nishkarsh": ["Owns the engagement and your weekly review", "Your contact from the first call"], "dai": a["team"]["D"], "mubarak": a["team"]["M"]}
     leads = "".join(f'<li><img src="/assets/offer/img/team-{k}.jpg" alt="" width="72" height="72" loading="lazy"><b>{esc(n)}</b><span>{esc(r)}</span><p>{esc(". ".join(resp[k]))}.</p></li>' for k, n, r in TEAM_LEADS)
     rest = "".join(f'<li><img src="/assets/offer/img/team-{k}.jpg" alt="{esc(n)}" title="{esc(n)}" width="40" height="40" loading="lazy"></li>' for k, n in TEAM_REST)
-    faq = "".join(f"<details><summary>{esc(qq)}</summary><p>{rich(ans)}</p></details>" for qq, ans in a["faq"])
+    faq = "".join(f"<details><summary>{esc(qq)}</summary><p>{rich(ans)}</p></details>" for qq, ans in PILOT_FAQ + a["faq"])
     names = "".join(f"<li>{esc(n)}</li>" for n in CLIENTS)
     vid = (f'<button type="button" class="btn alt vid" data-video="{esc(video)}"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the walkthrough</button>' if video
            else '<span class="btn alt vid off"><svg aria-hidden="true"><use href="#i-play"/></svg>Walkthrough video soon</span>')
@@ -207,7 +204,7 @@ def page(a):
 <a class="skip" href="#offer">Skip to the offer</a>
 <header class="nav"><div class="wrap">
   <a class="logo" href="#top" aria-label="{BRAND['name']}"></a>
-  <nav aria-label="Sections"><a href="#offer">The offer</a><a href="#changes">What changes</a><a href="#run">What we run</a><a href="#plan">90 days</a><a href="#results">Results</a><a href="#return">Return</a></nav>
+  <nav aria-label="Sections"><a href="#offer">The offer</a><a href="#changes">What changes</a><a href="#run">What we run</a><a href="#plan">The pilot</a><a href="#results">Results</a><a href="#return">Return</a></nav>
   {book}
 </div></header>
 
@@ -215,7 +212,7 @@ def page(a):
 <section class="hero" id="top">
   <div class="wrap">
     <h1>{look['hero']}</h1>
-    <div class="hero-row"><p>{rich(a['sub'])}</p><div class="acts">{book}{vid}</div></div>
+    <div class="hero-row"><p><b>Free for 14 days, with no retainer.</b> {rich(a['sub'])}</p><div class="acts">{book}{vid}</div></div>
   </div>
   <div class="stage">{landscape(look, 0)}
     <div class="wrap"><div class="con">
@@ -228,12 +225,13 @@ def page(a):
 </section>
 
 <section class="sec offer" id="offer"><div class="wrap">
-  <div class="sh"><h2>The whole offer, on one page</h2><button type="button" class="lnk" data-print>Save as PDF</button></div>
+  <div class="sh"><h2>Your first 14 days are free</h2><button type="button" class="lnk" data-print>Save as PDF</button></div>
   <div class="offer-g">
     <div><h3>We do all of this</h3><ul class="cl">{"".join(f"<li>{check}<span>{rich(x)}</span></li>" for x in a['checklist_do'])}</ul></div>
     <div><h3>You send us nothing</h3><ul class="no">{lis(a['checklist_never'])}</ul><h3>You do three things</h3><ol class="as">{lis(a['only_ask'])}</ol></div>
   </div>
-  <dl class="terms"><div><dd>{a['commit']} {esc(a['unit'])}</dd><dt>Committed minimum</dt></div><div><dd>90 days</dd><dt>Live from week 3</dt></div><div><dd>$20K a month</dd><dt>${fee_total // 1000}K in total</dt></div><div><dd>No tools</dd><dt>for you to buy or manage</dt></div></dl>
+  <dl class="terms"><div><dd>14 days free</dd><dt>No retainer during the pilot</dt></div><div><dd>You decide after</dd><dt>Having seen every conversation</dt></div><div><dd>Price set with you</dd><dt>On the call, for your market and deal size</dt></div><div><dd>No tools</dd><dt>for you to buy or manage</dt></div></dl>
+  <p class="fine">The pilot is for teams we’re a good fit for, with someone ready to take the calls. We don’t promise a number of {'introductions' if slug == 'vcp' else 'meetings'}. You judge us on what lands.</p>
 </div></section>
 
 <section class="sec rows" id="changes" aria-label="What changes"><div class="wrap">{rows}</div></section>
@@ -244,7 +242,7 @@ def page(a):
 </div></section>
 
 <section class="sec" id="plan"><div class="wrap">
-  <div class="sh"><h2>Live in week 3, then a new lane every few weeks</h2></div>
+  <div class="sh"><h2>Two weeks free. Continue only if it works</h2><p>Weeks 3 to 12 show how we’d grow it if you carry on.</p></div>
   <div class="gantt"><div class="g-h"><span>Week</span><div>{weeks}</div></div><ol>{''.join(plan)}</ol></div>
   <p class="fine"><b>Where:</b> {esc(', '.join(a['markets']))}. <b>Who:</b> {rich(a['buyers'])}</p>
 </div></section>
@@ -287,7 +285,7 @@ def page(a):
 def hub():
     items = "".join(
         f'<li><a href="/{a["slug"]}/"><span class="h-m">{landscape(LOOK[a["slug"]], 0, 900, 560)}</span><span class="h-t"><b>{esc(a["company"])}</b><span>{esc(LOOK[a["slug"]]["hero"])}</span>'
-        f'<small>For {esc(a["prepared_for"])}. {a["commit"]} {esc(a["unit"])}, 90 days.</small></span></a></li>' for a in ACCOUNTS)
+        f'<small>For {esc(a["prepared_for"])}. Free 14-day pilot.</small></span></a></li>' for a in ACCOUNTS)
     look = LOOK["vcp"]
     return head("Offer library | Tagthose GTM", "One tailored offer page per account.", f"--accent:{look['accent']};--on:{look['on']};--hi:{look['hi']}", look) + f"""
 <body class="hub">

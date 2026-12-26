@@ -131,6 +131,12 @@ QUOTES = {
                    "FilterKing"),
 }
 
+# Terms from the pilot deck ("The offer" and "Who it's for").
+PILOT_FAQ = [
+    ("What happens after the 14 days?", "You've seen the targeting and every conversation, so you decide. If you carry on, we agree a price that suits your market, deal size and how hard your buyers are to reach. Infrastructure is passed through at cost, with no markup."),
+    ("Do you guarantee a number of meetings?", "No. It depends on your market, and a promised number would only be a guess. The free pilot shows you what's realistic before you pay for anything."),
+]
+
 CLIENTS = ["RouteElite", "HappyFolks", "MZ Media", "Zaap.ai", "WiseMango", "LetsUnbound", "FilterKing", "Workscape Designs",
            "Sufix Tech", "Sales Vantage", "Think Macro", "Leap", "byeHotelier"]
 

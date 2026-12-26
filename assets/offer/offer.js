@@ -107,11 +107,11 @@
       var w = Math.round(won);
       Array.prototype.forEach.call(units.children, function (u, i) { u.setAttribute("class", i < w ? "u2" : i < held ? "u1" : ""); });
       if (c.mode === "vc") {
-        sum.innerHTML = held + " founder meetings, at about " + usd(c.fee / held) + " each. You need one worth owning " + st.stake + "% of.<small>Against a " + usd(c.fee) + " fee over 90 days.</small>";
+        sum.innerHTML = held + " founder meetings. You need one worth owning " + st.stake + "% of.";
       } else {
         var rev = won * st.value, n = won < 10 ? (Math.round(won * 10) / 10) : w;
         sum.innerHTML = held + " meetings, about " + n + " new clients, " + usd(rev) + " in " + (c.metric === "First-project revenue" ? "first-project revenue" : c.metric === "Year-1 new ARR" ? "year-one ARR" : "year-one revenue") + "." +
-          "<small>" + (rev / c.fee).toFixed(1) + "x the " + usd(c.fee) + " fee" + (st.years ? " in year one, and " + (rev * st.years / c.fee).toFixed(1) + "x (" + usd(rev * st.years) + ") if clients stay " + st.years + (st.years === 1 ? " year" : " years") : "") + ".</small>";
+          (st.years ? "<small>" + usd(rev * st.years) + " if those clients stay " + st.years + (st.years === 1 ? " year" : " years") + ".</small>" : "");
       }
     }
     $$("input", box).forEach(function (i) { i.addEventListener("input", function () { st[i.dataset.k] = +i.value; render(); }); });
