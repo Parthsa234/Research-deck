@@ -17,7 +17,7 @@ from urllib.parse import quote
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from accounts import ACCOUNTS  # noqa: E402
-from deck import BRAND, CASES, CLIENTS, DELIVERABLES, DISCLAIMER, LATE_TOUCHES, LOOK, PILOT_FAQ, QUOTES, TEAM_LEADS, TEAM_REST  # noqa: E402
+from deck import BRAND, CASES, CLIENTS, DELIVERABLES, DISCLAIMER, LATE_TOUCHES, LIBRARY_PATH, LOOK, PILOT_FAQ, QUOTES, TEAM_LEADS, TEAM_REST  # noqa: E402
 
 esc = html.escape
 
@@ -289,15 +289,27 @@ def hub():
     look = LOOK["vcp"]
     return head("Offer library | Tagthose GTM", "One tailored offer page per account.", f"--accent:{look['accent']};--on:{look['on']};--hi:{look['hi']}", look) + f"""
 <body class="hub">
-<header class="nav"><div class="wrap"><a class="word" href="/">Tagthose GTM</a><span>Private, not indexed</span></div></header>
+<header class="nav"><div class="wrap"><span class="word">Tagthose GTM</span><span>Private, not indexed</span></div></header>
 <main class="wrap"><h1>Offer library</h1><p class="hub-p">One page per account. Open any of them to see what the client sees.</p><ul class="h-l">{items}</ul></main>
 </body>
 </html>
 """
 
 
+def front():
+    """The bare domain. Says nothing about who the pages are for."""
+    look = LOOK["vcp"]
+    return head("Tagthose GTM", "Private page.", f"--accent:{look['accent']};--on:{look['on']};--hi:{look['hi']}", look) + """
+<body class="hub">
+<header class="nav"><div class="wrap"><span class="word">Tagthose GTM</span></div></header>
+<main class="wrap"><h1>This page is private</h1><p class="hub-p">Please use the full link you were sent.</p></main>
+</body>
+</html>
+"""
+
+
 def main():
-    for path, text in [(os.path.join(a["slug"], "index.html"), page(a)) for a in ACCOUNTS] + [("index.html", hub())]:
+    for path, text in [(os.path.join(a["slug"], "index.html"), page(a)) for a in ACCOUNTS] + [(os.path.join(LIBRARY_PATH, "index.html"), hub()), ("index.html", front())]:
         out = os.path.join(ROOT, path)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:

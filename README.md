@@ -1,6 +1,6 @@
 # Account offer pages
 
-One tailored offer page per account, served at `/<slug>/` (e.g. `/creware/`). The library page at `/` lists them all.
+One tailored offer page per account, served at `/<slug>/` (e.g. `/creware/`). The library page lists them all. Its address is `LIBRARY_PATH` in `tools/deck.py`; the bare domain shows no names.
 
 ## Edit or add a page
 
@@ -28,3 +28,4 @@ Each page has a "Watch the walkthrough" slot beside the main button. Add `"video
 
 - `assets/offer/` — shared CSS and JS for every page. Plain CSS and JS, no dependencies.
 - Old `/research/<slug>/` links redirect to `/<slug>/` (see `vercel.json`).
+- `.vercelignore` keeps `tools/` and this file off the live site, because they name every prospect.

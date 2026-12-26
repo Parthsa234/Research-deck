@@ -137,6 +137,10 @@ PILOT_FAQ = [
     ("Do you guarantee a number of meetings?", "No. It depends on your market, and a promised number would only be a guess. The free pilot shows you what's realistic before you pay for anything."),
 ]
 
+# Where the internal library page lives. It lists every prospect, so never link to it from an offer page.
+# To change the address: edit this, delete the old folder, rebuild.
+LIBRARY_PATH = "library-4342f3a9b00a4b99"
+
 CLIENTS = ["RouteElite", "HappyFolks", "MZ Media", "Zaap.ai", "WiseMango", "LetsUnbound", "FilterKing", "Workscape Designs",
            "Sufix Tech", "Sales Vantage", "Think Macro", "Leap", "byeHotelier"]
 
