@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "redirects": [
-    { "source": "/", "destination": "/research/", "permanent": false }
+    { "source": "/research", "destination": "/", "permanent": true },
+    { "source": "/research/:slug", "destination": "/:slug/", "permanent": true }
   ]
 }
