@@ -3,6 +3,8 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/research", "destination": "/", "permanent": true },
-    { "source": "/research/:slug", "destination": "/:slug/", "permanent": true }
+    { "source": "/research/", "destination": "/", "permanent": true },
+    { "source": "/research/:slug", "destination": "/:slug/", "permanent": true },
+    { "source": "/research/:slug/", "destination": "/:slug/", "permanent": true }
   ]
 }
