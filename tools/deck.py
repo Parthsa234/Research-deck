@@ -7,13 +7,13 @@ Two clients in those decks asked for their names to be withheld: keep them withh
 
 # One place to change who the pages are from.
 BRAND = {
-    "name": "SparqLabs",
+    "name": "Tagthose GTM",
     "email": "nishkarsh@getsparq.ai",
     "phone": "+91 95115 01112",
-    "site": "getsparq.ai",
+    "site": "tagthosegtm.vercel.app",
 }
 
-DISCLAIMER = ("Source: client sending dashboards and SparqLabs client reports. Results are specific to each "
+DISCLAIMER = ("Source: client sending dashboards and client reports. Results are specific to each "
               "engagement and are not a promise of future performance.")
 
 # title, what it leaves you with, what's included, tools, which account "flow" steps make it concrete
@@ -122,12 +122,13 @@ CASES = {
     },
 }
 
+# Clients' own words. Shorten with an ellipsis if needed; never swap a name inside a quote.
 QUOTES = {
-    "routeelite": ("Partnering with SparqLabs was a pivotal step in our growth journey. Their experience in B2B lead generation channels opened new avenues for us…",
+    "routeelite": ("…Their experience in B2B lead generation channels opened new avenues for us…",
                    "Steven, VP Operations, RouteElite"),
     "happyfolks": ("…they helped us immensely in product positioning, GTM strategy, at time of initial user acquisition, fund raising and even during acquisition.",
                    "Vimal Ramakrishnan, ex-founder, HappyFolks"),
-    "filterking": ("We didn't change a word of our messaging. SparqLabs rebuilt who we were sending it to, and the same campaign produced 76 sales opportunities.",
+    "filterking": ("We didn't change a word of our messaging. […] the same campaign produced 76 sales opportunities.",
                    "FilterKing"),
 }
 

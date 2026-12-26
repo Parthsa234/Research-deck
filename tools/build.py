@@ -83,6 +83,12 @@ def bars(case):
     return f'<div class="chart"><p class="chart-t">{esc(case["chart"])}</p><ol class="bars">{"".join(out)}</ol></div>'
 
 
+# The Tagthose logo, as on the main Tagthose site.
+LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8f53c"/><circle cx="10.5" cy="10.5" r="3.2" fill="#0a0d12"/>'
+        '<circle cx="21.5" cy="10.5" r="1.8" fill="#0a0d12"/><path d="M10.5 21.5h5a6 6 0 0 0 6-6v-2.5" stroke="#0a0d12" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'
+        '<span>tagthose</span><small>GTM</small>')
+
+
 def head(title, desc, css_vars, look):
     return f"""<!doctype html>
 <html lang="en" style="{css_vars}">
@@ -203,7 +209,7 @@ def page(a):
 {ICONS}
 <a class="skip" href="#offer">Skip to the offer</a>
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#top" aria-label="{BRAND['name']}"></a>
+  <a class="logo" href="#top" aria-label="{BRAND['name']}">{LOGO}</a>
   <nav aria-label="Sections"><a href="#offer">The offer</a><a href="#changes">What changes</a><a href="#run">What we run</a><a href="#plan">The pilot</a><a href="#results">Results</a><a href="#return">Return</a></nav>
   {book}
 </div></header>
@@ -289,7 +295,7 @@ def hub():
     look = LOOK["vcp"]
     return head("Offer library | Tagthose GTM", "One tailored offer page per account.", f"--accent:{look['accent']};--on:{look['on']};--hi:{look['hi']}", look) + f"""
 <body class="hub">
-<header class="nav"><div class="wrap"><span class="word">Tagthose GTM</span><span>Private, not indexed</span></div></header>
+<header class="nav"><div class="wrap"><span class="logo">{LOGO}</span><span>Private, not indexed</span></div></header>
 <main class="wrap"><h1>Offer library</h1><p class="hub-p">One page per account. Open any of them to see what the client sees.</p><ul class="h-l">{items}</ul></main>
 </body>
 </html>
@@ -301,7 +307,7 @@ def front():
     look = LOOK["vcp"]
     return head("Tagthose GTM", "Private page.", f"--accent:{look['accent']};--on:{look['on']};--hi:{look['hi']}", look) + """
 <body class="hub">
-<header class="nav"><div class="wrap"><span class="word">Tagthose GTM</span></div></header>
+<header class="nav"><div class="wrap"><span class="logo">""" + LOGO + """</span></div></header>
 <main class="wrap"><h1>This page is private</h1><p class="hub-p">Please use the full link you were sent.</p></main>
 </body>
 </html>
