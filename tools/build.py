@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Build every account offer page as a nine-slide web deck.
+"""Build every account offer page and the library page that lists them.
 
     python3 tools/build.py            # writes /<slug>/index.html for each account
 
-Copy per account: tools/accounts.py. Shared slides, results and colours: tools/deck.py.
+Copy per account: tools/accounts.py. Shared copy, results and colours: tools/deck.py.
 Styling: /assets/offer/offer.css. Behaviour: /assets/offer/offer.js.
 """
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -16,7 +17,7 @@ from urllib.parse import quote
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from accounts import ACCOUNTS  # noqa: E402
-from deck import BRAND, CASES, DELIVERABLES, DISCLAIMER, LATE_TOUCHES, LOOK, QUOTES, TEAM_LEADS, TEAM_REST  # noqa: E402
+from deck import BRAND, CASES, CLIENTS, DELIVERABLES, DISCLAIMER, LATE_TOUCHES, LOOK, QUOTES, TEAM_LEADS, TEAM_REST  # noqa: E402
 
 FEE_MONTH = 20000
 MONTHS = 3
@@ -42,14 +43,34 @@ def lis(items):
 
 ICONS = """
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-next" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11L13.5 8z" fill="currentColor"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1" d="M4 12.5l5.2 5.2L20 6.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3v10l8-5z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>"""
 
 
-def bars(case, size="sm"):
+def landscape(look, seed, w=1600, h=900):
+    """Flat layered hills with contour lines. No gradients: each hill is one colour, lines are the next one."""
+    hills = look["hills"]
+    out = [f'<rect width="{w}" height="{h}" fill="{look["sky"]}"/>',
+           f'<circle cx="{w * (.24 + .19 * (seed % 4)):.0f}" cy="{h * .24:.0f}" r="{h * .1:.0f}" fill="{look["sun"]}"/>']
+    for n, col in enumerate(hills):
+        base = h * (.40 + .155 * n)
+        amp = h * (.085 - .01 * n)
+        f1, f2, ph = 1.1 + .35 * ((seed + n) % 3), 2.3 + .3 * n, seed * 1.7 + n * 2.1
+
+        def y(x, d=0):
+            t = x / w * math.pi * 2
+            return base + amp * (math.sin(t * f1 * .5 + ph) + .45 * math.sin(t * f2 * .5 + ph * 1.6)) * (1 - d / (h * .9)) + d
+        xs = range(-80, w + 81, 40)
+        top = " ".join(f"{x},{y(x):.0f}" for x in xs)
+        line = hills[n + 1] if n < 3 else hills[2]
+        contours = "".join('<polyline points="' + " ".join(f"{x},{y(x, 10 + k * k * 1.9 + k * 9):.0f}" for x in xs) + '"/>' for k in range(9))
+        out.append(f'<g data-depth="{n + 1}"><polygon fill="{col}" points="-80,{h + 80} {top} {w + 80},{h + 80}"/>'
+                   f'<g fill="none" stroke="{line}" stroke-width="1.5" opacity=".55">{contours}</g></g>')
+    return f'<svg class="land" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{"".join(out)}</svg>'
+
+
+def bars(case):
     if not case["rows"]:
         return ""
     top = max(r[2] for r in case["rows"])
@@ -61,90 +82,100 @@ def bars(case, size="sm"):
             num = f"{val:.2f}%"
         out.append(f'<li class="{"hot" if hot else ""}"><span class="b-name">{esc(name)}<small>{esc(detail)}</small></span>'
                    f'<span class="b-track"><i style="--w:{val / top * 100:.1f}%"></i><b>{num}</b></span></li>')
-    return f'<div class="chart {size}"><p class="chart-t">{esc(case["chart"])}</p><ol class="bars">{"".join(out)}</ol></div>'
+    return f'<div class="chart"><p class="chart-t">{esc(case["chart"])}</p><ol class="bars">{"".join(out)}</ol></div>'
+
+
+def head(title, desc, css_vars, look):
+    return f"""<!doctype html>
+<html lang="en" style="{css_vars}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#100f0e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/offer/offer.css">
+<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');</script>
+</head>"""
 
 
 def page(a):
     c, slug = a["company"], a["slug"]
     look = LOOK[slug]
     short = c.split()[0]
+    reps = a["reps"]
+    singular = reps.endswith("team")
     mail = f'mailto:{BRAND["email"]}?subject={quote(f"{short}: 20 minutes on the 90-day offer")}'
     fee_total = FEE_MONTH * MONTHS
     calc = dict(a["calc"], fee=fee_total, unit=a["unit"], glyph=look["glyph"])
     video = a.get("video", "")
-    css_vars = ";".join(f"--{k}:{look[k]}" for k in ("main", "on", "ink", "tint", "hi", "deep"))
+    css_vars = ";".join(f"--{k}:{look[k]}" for k in ("accent", "on", "hi"))
+    check = '<svg class="ck" aria-hidden="true"><use href="#i-check"/></svg>'
+    book = f'<a class="btn" href="{mail}">Book 20 minutes</a>'
 
-    # 1 cover: data for the field animation
-    field = json.dumps({"glyph": look["glyph"], "n": int(a["commit"]), "signals": [f[0] for f in a["feed"]],
-                        "steps": [f"{cap(look['world'])} in your market", "Something just changed at these",
-                                  "These fit what you sell" if slug != "vcp" else "These fit your thesis",
-                                  f"{a['commit']} {a['unit']} with {a['reps']}"]})
-
-    # 2 checklist
-    tick = '<svg class="tick" aria-hidden="true"><use href="#i-check"/></svg>'
-    do = "".join(f'<li style="--i:{i}">{tick}<span>{rich(x)}</span></li>' for i, x in enumerate(a["checklist_do"]))
-
-    # 3 what changes
-    change = "".join(f'<li><p class="was">{rich(p)}</p><div class="now"><h3>{rich(t)}</h3><p>{rich(f)}</p></div></li>'
-                     for t, p, f in a["solutions"])
-
-    # 4 deliverables
-    build = []
-    for i, (t, out, inc, tools, steps) in enumerate(DELIVERABLES):
-        here = [a["flow"][s][1] for s in steps]
-        if i == 0:
-            here = [a["flow"][0][1] + ".", a["flow"][1][1] + "."]
-        elif i == 1:
-            here = [rich(a.get("anon", f"The name {c} never appears in a message, and neither do your product names or your clients."))]
-        else:
-            here = [h + "." for h in here]
-        sel = "true" if i == 0 else "false"
-        build.append(
-            f'<div class="d-item"><button type="button" class="d-tab" aria-expanded="{sel}" aria-controls="d{i}">{esc(t)}</button>'
-            f'<div class="d-panel{" on" if i == 0 else ""}" id="d{i}"><p class="d-out">{esc(out)}</p><ul>{lis(inc)}</ul>'
-            f'<dl><div><dt>For {esc(short)}</dt><dd>{" ".join(here)}</dd></div><div><dt>Run on</dt><dd>{esc(tools)}</dd></div></dl></div></div>')
-
-    # 5 sequence
-    late = LATE_TOUCHES[slug]
-    m = a["messages"]
+    # hero window: the ten-day sequence
+    late, m = LATE_TOUCHES[slug], a["messages"]
     touches = [(1, "Email", m[0]), (2, "LinkedIn", m[1]), (4, "Email", m[2]),
                (7, "Email", ("", "Same thread", m[2][2], late[0], "Something useful, with an easy way to say no.")),
                (10, "LinkedIn", ("", m[1][1], None, late[1], "The last touch. After this we leave them alone."))]
     days, panes = [], []
     for i, (d, ch, (_, to, subj, body, note)) in enumerate(touches):
         on = i == 0
-        days.append(f'<button type="button" role="tab" id="t{i}" aria-controls="p{i}" aria-selected="{str(on).lower()}" {"" if on else "tabindex=-1"} style="--d:{d}"><b>Day {d}</b><span>{ch}</span></button>')
+        days.append(f'<button type="button" role="tab" id="t{i}" aria-controls="p{i}" aria-selected="{str(on).lower()}"{"" if on else " tabindex=-1"}><b>Day {d}</b><span>{ch}</span></button>')
         subj_row = f"<div><dt>Subject</dt><dd>{rich(subj)}</dd></div>" if subj else ""
-        panes.append(f'<div class="msg" role="tabpanel" id="p{i}" aria-labelledby="t{i}"{"" if on else " hidden"}>'
-                     f'<dl><div><dt>To</dt><dd>{rich(to)}</dd></div>{subj_row}</dl><div class="body">{rich(body)}</div><p class="note">{rich(note)}</p></div>')
-    card = "".join(f"<div><dt>{esc(k)}</dt><dd>{rich(v)}</dd></div>" for k, v in a["card"])
+        panes.append(f'<div class="msg" role="tabpanel" id="p{i}" aria-labelledby="t{i}"{"" if on else " hidden"}><dl><div><dt>To</dt><dd>{rich(to)}</dd></div>{subj_row}</dl>'
+                     f'<div class="body">{rich(body)}</div><p class="note">{rich(note)}</p></div>')
+    log = [(0, "Signal found", a["feed"][0][0]), (0, "Contact verified", a["feed"][0][1]), (0, "Copy approved by you", "Before anything is sent"), (0, "Email sent", "Day 1"),
+           (1, "LinkedIn note sent", "Day 2"), (2, "Follow-up sent", "Day 4"), (3, "Follow-up sent", "Day 7"), (4, "Last note sent", "Day 10")]
+    logs = "".join(f'<li data-at="{at}"{"" if at == 0 else " class=wait"}>{check}<span><b>{esc(t)}</b><small>{esc(x)}</small></span></li>' for at, t, x in log)
 
-    # 6 plan
-    rows, lane = [], 0
+    # feature rows: what changes, each with a small working window
+    feed = "".join(f'<li>{check}<span><b>{esc(t)}</b><small>{esc(w)}</small></span><em>{esc(st)}</em></li>' for t, w, st in a["feed"][:4])
+    who = "a founder" if slug == "vcp" else "a buyer"
+    reply = "".join(f"<li>{check}<span><b>{t}</b><small>{x}</small></span></li>" for t, x in [
+        ("Reply arrives", f"From {who}, by email or LinkedIn"), ("Read and sorted", "By an AI agent, within minutes"),
+        ("Questions answered", "By a person on our team"), ("Call booked", f"With {reps}")])
+    card = "".join(f"<div><dt>{esc(k)}</dt><dd>{rich(v)}</dd></div>" for k, v in a["card"])
+    wins = [f'<div class="win w-feed"><header><b>This week’s signals</b><small>Sample</small></header><ul>{feed}</ul></div>',
+            f'<div class="win w-reply"><header><b>When someone replies</b></header><ul>{reply}</ul></div>',
+            f'<div class="win w-card"><header><b>What {esc(reps)} {"receives" if singular else "receive"}</b><small>Sample</small></header><dl>{card}</dl></div>']
+    rows = "".join(f'<article class="row"><div class="row-t"><h2>{rich(t)}</h2><p class="was">{rich(p)}</p><p>{rich(f)}</p></div>'
+                   f'<div class="row-m">{landscape(look, i + 1, 900, 900)}{wins[i]}</div></article>' for i, (t, p, f) in enumerate(a["solutions"]))
+
+    # what we run
+    build = []
+    for i, (t, out, inc, tools, steps) in enumerate(DELIVERABLES):
+        here = [a["flow"][s][1] + "." for s in steps] or [rich(a.get("anon", f"The name {c} never appears in a message, and neither do your product names or your clients."))]
+        sel = "true" if i == 0 else "false"
+        build.append(f'<div class="d-item"><button type="button" class="d-tab" aria-expanded="{sel}" aria-controls="d{i}">{esc(t)}</button>'
+                     f'<div class="d-panel{" on" if i == 0 else ""}" id="d{i}"><h3>{esc(out)}</h3><ul>{"".join(f"<li>{check}<span>{esc(x)}</span></li>" for x in inc)}</ul>'
+                     f'<dl><div><dt>For {esc(short)}</dt><dd>{" ".join(here)}</dd></div><div><dt>Run on</dt><dd>{esc(tools)}</dd></div></dl></div></div>')
+
+    # 90 days
+    plan, lane = [], 0
     for l, s, e, kind, n in a["timeline"]:
+        label, txt = l, n + "."
         if kind == "live":
-            _, _, t, who, why = a["plays"][lane]
+            _, _, label, who_, why = a["plays"][lane]
             lane += 1
-            if slug == "lucidya" and lane == 3:
-                l = "Tier 3: semi-government"
-            label, txt = t, f"{who} {why}"
-        else:
-            label, txt = l, n + "."
-        rows.append(f'<li class="{kind}"><div class="g-l"><b>{rich(label)}</b><p>{rich(txt)}</p></div>'
-                    f'<div class="g-t"><i style="--s:{s};--e:{e}"><span>{"Week" if s == e else "Weeks"} {s} to {e}</span></i></div></li>')
+            txt = f"{who_} {why}"
+        plan.append(f'<li class="{kind}"><div class="g-l"><b>{rich(label)}</b><p>{rich(txt)}</p></div><div class="g-t"><i style="--s:{s};--e:{e}"><span>Weeks {s} to {e}</span></i></div></li>')
     weeks = "".join(f"<span>{w}</span>" for w in range(1, 13))
 
-    # 7 proof
-    def fact_list(k):
-        return f'<ul class="facts">{"".join(f"<li><b>{v}</b> {esc(t)}</li>" for v, t in k["facts"])}</ul>' if k["facts"] else ""
+    # results
     cs = []
     for i, (key, why) in enumerate(look["cases"]):
         k = CASES[key]
-        cs.append(f'<article class="case c{i}"><header><p class="c-big"><b>{k["big"]}</b> {esc(k["big_label"])}</p>'
-                  f'<h3>{esc(k["client"])}<small>{esc(k["sector"])}</small></h3><p class="c-why">{esc(why)}</p></header>{bars(k, "lg" if i == 0 else "sm")}{fact_list(k) if i == 0 or not k["rows"] else ""}</article>')
+        facts = f'<ul class="facts">{"".join(f"<li><b>{v}</b> {esc(t)}</li>" for v, t in k["facts"])}</ul>' if k["facts"] and (i == 0 or not k["rows"]) else ""
+        cs.append(f'<article class="case c{i}"><p class="c-big"><b>{k["big"]}</b>{esc(k["big_label"])}</p><h3>{esc(k["client"])}</h3><p class="c-sec">{esc(k["sector"])}</p>'
+                  f'<p class="c-why">{esc(why)}</p>{bars(k)}{facts}</article>')
     q, by = QUOTES[look["quote"]]
 
-    # 8 maths
+    # return
     def slider(label, key, lo, hi, step, val, note=""):
         n = f"<small>{esc(note)}</small>" if note else ""
         return f'<label><span>{esc(label)}</span><output data-o="{key}"></output><input type="range" min="{lo}" max="{hi}" step="{step}" value="{val}" data-k="{key}">{n}</label>'
@@ -152,166 +183,128 @@ def page(a):
         sl = (slider("Founder introductions", "sqls", 10, 40, 1, calc["sqls"]) + slider("Founders who take the meeting", "show", 40, 100, 5, calc["show"])
               + slider("Your entry stake", "stake", 10, 80, 5, calc["stake"]))
         legend = '<li class="k0">Introduced</li><li class="k1">Met</li>'
-        m_title = "What 20 introductions look like."
+        m_title, m_sub = f"What {a['commit']} introductions look like", "Move the sliders to your own deal pace."
     else:
         sl = (slider(f'{a["unit"]} delivered', "sqls", 10, 80, 1, calc["sqls"]) + slider("Show rate", "show", 40, 100, 5, calc["show"])
               + slider("Close rate on held meetings", "close", 5, 40, 1, calc["close"])
               + slider(calc["value_label"], "value", 5000, 100000, 1000, calc["value"], calc["value_note"])
               + (slider("Years a client stays", "years", 1, 8, 1, calc["years"]) if calc.get("years") else ""))
         legend = '<li class="k0">Delivered</li><li class="k1">Meeting held</li><li class="k2">New client</li>'
-        m_title = f"What {a['commit']} SQLs could be worth. Put in your own numbers."
+        m_title, m_sub = f"What {a['commit']} SQLs could be worth", "Show and close rates are planning assumptions, not promises. Move the sliders to your own numbers."
 
-    # 9 team and close
+    # team
     resp = {"nishkarsh": ["Owns the engagement and your weekly review", "Your contact from the first call"], "dai": a["team"]["D"], "mubarak": a["team"]["M"]}
-    leads = "".join(f'<li><img src="/assets/offer/img/team-{k}.jpg" alt="" width="88" height="88" loading="lazy"><div><b>{esc(n)}</b><span>{esc(r)}</span><p>{esc(". ".join(resp[k]))}.</p></div></li>'
-                    for k, n, r in TEAM_LEADS)
-    rest = "".join(f'<li><img src="/assets/offer/img/team-{k}.jpg" alt="{esc(n)}" title="{esc(n)}" width="44" height="44" loading="lazy"></li>' for k, n in TEAM_REST)
+    leads = "".join(f'<li><img src="/assets/offer/img/team-{k}.jpg" alt="" width="72" height="72" loading="lazy"><b>{esc(n)}</b><span>{esc(r)}</span><p>{esc(". ".join(resp[k]))}.</p></li>' for k, n, r in TEAM_LEADS)
+    rest = "".join(f'<li><img src="/assets/offer/img/team-{k}.jpg" alt="{esc(n)}" title="{esc(n)}" width="40" height="40" loading="lazy"></li>' for k, n in TEAM_REST)
     faq = "".join(f"<details><summary>{esc(qq)}</summary><p>{rich(ans)}</p></details>" for qq, ans in a["faq"])
+    names = "".join(f"<li>{esc(n)}</li>" for n in CLIENTS)
+    vid = (f'<button type="button" class="btn alt vid" data-video="{esc(video)}"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the walkthrough</button>' if video
+           else '<span class="btn alt vid off"><svg aria-hidden="true"><use href="#i-play"/></svg>Walkthrough video soon</span>')
 
-    names = ["Cover", "The offer", "What changes", "What we run", "The outreach", "The 90 days", "Results", "The return", "Next step"]
-    ids = ["cover", "offer", "change", "run", "outreach", "plan", "results", "return", "next"]
-    ticks = "".join(f'<a href="#{i}" title="{n}" aria-label="Slide {k + 1}: {n}"></a>' for k, (i, n) in enumerate(zip(ids, names)))
-    vid_note = "3 minutes" if video else "Recording soon"
-
-    return f"""<!doctype html>
-<html lang="en" style="{css_vars}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{plain(a['title'])} | {BRAND['name']} for {plain(c)}</title>
-<meta name="description" content="{plain(a['sub'])}">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="{look['main']}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/space-grotesk-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/offer/offer.css">
-<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');</script>
-</head>
+    return head(f"{plain(a['title'])} | {BRAND['name']} for {plain(c)}", plain(a["sub"]), css_vars, look) + f"""
 <body class="t-{slug}">
 {ICONS}
 <a class="skip" href="#offer">Skip to the offer</a>
-<main id="deck">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="{BRAND['name']}"></a>
+  <nav aria-label="Sections"><a href="#offer">The offer</a><a href="#changes">What changes</a><a href="#run">What we run</a><a href="#plan">90 days</a><a href="#results">Results</a><a href="#return">Return</a></nav>
+  {book}
+</div></header>
 
-<section class="slide cover" id="cover" data-name="{names[0]}">
-  <div class="cover-l">
-    <p class="from"><span class="logo" role="img" aria-label="{BRAND['name']}"></span><span>for {esc(c)}</span></p>
-    <h1>{a['headline']}</h1>
-    <p class="lead">{rich(a['sub'])}</p>
-    <div class="cta">
-      <a class="btn" href="{mail}">Book 20 minutes</a>
-      <button type="button" class="vid" data-video="{esc(video)}"{"" if video else " disabled"}><span class="vid-i"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Watch the walkthrough</b><small>{vid_note}</small></span></button>
-    </div>
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>{look['hero']}</h1>
+    <div class="hero-row"><p>{rich(a['sub'])}</p><div class="acts">{book}{vid}</div></div>
   </div>
-  <figure class="field" data-field='{esc(field, quote=True)}'>
-    <canvas role="img" aria-label="Illustration: out of a whole market, the companies where something just changed are picked out, filtered, and {a['commit']} of them reach {esc(a['reps'])}"></canvas>
-    <figcaption><b aria-live="off"></b><span>One mark is one {look['mark']}. Illustration.</span></figcaption>
-  </figure>
+  <div class="stage">{landscape(look, 0)}
+    <div class="wrap"><div class="con">
+      <aside><span class="con-h">Outreach for {esc(c)}</span><div role="tablist" aria-label="Ten-day outreach" aria-orientation="vertical">{''.join(days)}</div><small>Sample messages. You approve every word.</small></aside>
+      <div class="con-m">{''.join(panes)}</div>
+      <div class="con-l"><span class="con-h">Activity</span><ol>{logs}</ol></div>
+    </div></div>
+  </div>
+  <div class="wrap clients"><p>Teams we’ve run outbound for</p><div class="mq"><ul>{names}</ul><ul aria-hidden="true">{names}</ul></div></div>
 </section>
 
-<section class="slide offer" id="offer" data-name="{names[1]}">
-  <h2>The whole offer, on one page.</h2>
+<section class="sec offer" id="offer"><div class="wrap">
+  <div class="sh"><h2>The whole offer, on one page</h2><button type="button" class="lnk" data-print>Save as PDF</button></div>
   <div class="offer-g">
-    <div class="we"><h3>We do all of this</h3><ul class="checks">{do}</ul></div>
-    <div class="you">
-      <h3>You send us nothing</h3><ul class="nots">{lis(a['checklist_never'])}</ul>
-      <h3>You do three things</h3><ol class="asks">{lis(a['only_ask'])}</ol>
-      <button type="button" class="link" data-print>Save this page as a PDF</button>
-    </div>
+    <div><h3>We do all of this</h3><ul class="cl">{"".join(f"<li>{check}<span>{rich(x)}</span></li>" for x in a['checklist_do'])}</ul></div>
+    <div><h3>You send us nothing</h3><ul class="no">{lis(a['checklist_never'])}</ul><h3>You do three things</h3><ol class="as">{lis(a['only_ask'])}</ol></div>
   </div>
-  <dl class="terms">
-    <div><dt>Committed minimum</dt><dd>{a['commit']} {esc(a['unit'])}</dd></div>
-    <div><dt>Term</dt><dd>90 days</dd></div>
-    <div><dt>Fee</dt><dd>$20K a month</dd></div>
-    <div><dt>Tools for you to buy</dt><dd>None</dd></div>
-  </dl>
-</section>
+  <dl class="terms"><div><dd>{a['commit']} {esc(a['unit'])}</dd><dt>Committed minimum</dt></div><div><dd>90 days</dd><dt>Live from week 3</dt></div><div><dd>$20K a month</dd><dt>${fee_total // 1000}K in total</dt></div><div><dd>No tools</dd><dt>for you to buy or manage</dt></div></dl>
+</div></section>
 
-<section class="slide change" id="change" data-name="{names[2]}">
-  <header><p>Today</p><h2>With us</h2></header>
-  <ol>{change}</ol>
-</section>
+<section class="sec rows" id="changes" aria-label="What changes"><div class="wrap">{rows}</div></section>
 
-<section class="slide run dark" id="run" data-name="{names[3]}">
-  <h2>What we build and run for you.</h2>
+<section class="sec" id="run"><div class="wrap">
+  <div class="sh"><h2>One team runs the whole engine</h2></div>
   <div class="d-list">{''.join(build)}</div>
-</section>
+</div></section>
 
-<section class="slide outreach" id="outreach" data-name="{names[4]}">
-  <h2>Five touches in ten days. You approve the words first.</h2>
-  <div class="days" role="tablist" aria-label="Outreach sequence"><span class="rail" aria-hidden="true"><i></i></span>{''.join(days)}</div>
-  <div class="desk">
-    <div class="sheet">{''.join(panes)}</div>
-    <aside class="hand"><h3>They say yes. {cap(a['reps'])} {'gets' if a['reps'].endswith('team') else 'get'} this.</h3><dl>{card}</dl><p>{"Within one business day" if slug == "vcp" else "The same business day"}, by email or Slack.</p></aside>
-  </div>
-</section>
+<section class="sec" id="plan"><div class="wrap">
+  <div class="sh"><h2>Live in week 3, then a new lane every few weeks</h2></div>
+  <div class="gantt"><div class="g-h"><span>Week</span><div>{weeks}</div></div><ol>{''.join(plan)}</ol></div>
+  <p class="fine"><b>Where:</b> {esc(', '.join(a['markets']))}. <b>Who:</b> {rich(a['buyers'])}</p>
+</div></section>
 
-<section class="slide plan" id="plan" data-name="{names[5]}">
-  <h2>Live in week 3, then a new lane every few weeks.</h2>
-  <div class="gantt">
-    <div class="g-h"><span>Week</span><div>{weeks}</div></div>
-    <ol>{''.join(rows)}</ol>
-  </div>
-  <p class="where"><b>Where:</b> {esc(', '.join(a['markets']))}. <b>Who:</b> {rich(a['buyers'])}</p>
-</section>
-
-<section class="slide results dark" id="results" data-name="{names[6]}">
-  <h2>{look['proof_title']}</h2>
+<section class="sec" id="results"><div class="wrap">
+  <div class="sh"><h2>{look['proof_title'].rstrip('.')}</h2></div>
   <div class="cases">{''.join(cs)}</div>
-  <p class="src">{DISCLAIMER}</p>
-</section>
+  <p class="fine">{DISCLAIMER}</p>
+</div></section>
 
-<section class="slide return" id="return" data-name="{names[7]}" data-calc='{esc(json.dumps(calc), quote=True)}'>
-  <h2>{esc(m_title)}</h2>
-  <div class="ret-g">
-    <div class="sliders">{sl}</div>
-    <div class="ret-out">
-      <div class="units" data-units aria-hidden="true"></div>
-      <ul class="legend">{legend}</ul>
-      <p class="sum" data-sum aria-live="polite"></p>
-    </div>
-  </div>
-  <p class="caveat"><b>{esc(a['upside_label'])}.</b> {rich(a['upside'])}{"" if calc["mode"] == "vc" else " Show and close rates are planning assumptions, not promises."}</p>
-</section>
+<section class="sec" id="return" data-calc='{esc(json.dumps(calc), quote=True)}'><div class="wrap">
+  <div class="sh"><h2>{esc(m_title)}</h2><p>{m_sub}</p></div>
+  <div class="ret-g"><div class="sliders">{sl}</div>
+    <div><div class="units" data-units aria-hidden="true"></div><ul class="legend">{legend}</ul><p class="sum" data-sum aria-live="polite"></p></div></div>
+  <p class="fine"><b>{esc(a['upside_label'])}.</b> {rich(a['upside'])}</p>
+</div></section>
 
-<section class="slide next" id="next" data-name="{names[8]}">
-  <div class="next-l">
-    <h2>The people doing the work.</h2>
-    <ul class="leads">{leads}</ul>
-    <div class="rest"><ul>{rest}</ul><p>And eight more across outbound, automation, RevOps and design. Certified on Clay, Instantly and Salesforce CPQ.</p></div>
-    <div class="faq">{faq}</div>
-  </div>
-  <div class="next-r">
-    <h2>{a['next_title']}</h2>
-    <p>{rich(a['next_text'])}</p>
-    <a class="btn" href="{mail}">Book 20 minutes</a>
-    <blockquote><p>“{esc(q)}”</p><cite>{esc(by)}</cite></blockquote>
-    <p class="contact"><a href="mailto:{BRAND['email']}">{BRAND['email']}</a><a href="tel:{BRAND['phone'].replace(' ', '')}">{BRAND['phone']}</a><a href="https://{BRAND['site']}">{BRAND['site']}</a></p>
-  </div>
-</section>
+<section class="sec" id="team"><div class="wrap">
+  <div class="sh"><h2>The people doing the work</h2><div class="rest"><ul>{rest}</ul><p>And eight more. Certified on Clay, Instantly and Salesforce CPQ.</p></div></div>
+  <ul class="leads">{leads}</ul>
+  <div class="q-g"><blockquote><p>“{esc(q)}”</p><cite>{esc(by)}</cite></blockquote><div class="faq">{faq}</div></div>
+</div></section>
+
+<section class="end" id="next"><canvas class="dots" aria-hidden="true"></canvas><div class="wrap">
+  <h2>{a['next_title'].rstrip('.')}</h2><p>{rich(a['next_text'])}</p>
+  <div class="acts">{book}<a class="btn alt" href="tel:{BRAND['phone'].replace(' ', '')}">{BRAND['phone']}</a></div>
+</div></section>
 </main>
 
-<nav class="bar" aria-label="Slides">
-  <a class="logo" href="#cover" aria-label="{BRAND['name']}, back to the cover"></a>
-  <p class="where-am"><b data-now>1</b> / 9 <span data-title>{names[0]}</span></p>
-  <div class="ticks">{ticks}</div>
-  <button type="button" class="present" data-present>Present</button>
-  <button type="button" class="step" data-go="-1" aria-label="Previous slide"><svg><use href="#i-prev"/></svg></button>
-  <button type="button" class="step" data-go="1" aria-label="Next slide"><svg><use href="#i-next"/></svg></button>
-</nav>
+<footer class="foot"><div class="wrap">
+  <p class="for" style="--n:{max(len(short), 5)}" aria-hidden="true">{esc(short)}</p>
+  <div><span>Prepared by {BRAND['name']} for {esc(a['prepared_for'])}</span><span><a href="mailto:{BRAND['email']}">{BRAND['email']}</a> <a href="https://{BRAND['site']}">{BRAND['site']}</a></span></div>
+</div></footer>
 <script src="/assets/offer/offer.js" defer></script>
 </body>
 </html>
 """
 
 
+def hub():
+    items = "".join(
+        f'<li><a href="/{a["slug"]}/"><span class="h-m">{landscape(LOOK[a["slug"]], 0, 900, 560)}</span><span class="h-t"><b>{esc(a["company"])}</b><span>{esc(LOOK[a["slug"]]["hero"])}</span>'
+        f'<small>For {esc(a["prepared_for"])}. {a["commit"]} {esc(a["unit"])}, 90 days.</small></span></a></li>' for a in ACCOUNTS)
+    look = LOOK["vcp"]
+    return head("Offer library | Tagthose GTM", "One tailored offer page per account.", f"--accent:{look['accent']};--on:{look['on']};--hi:{look['hi']}", look) + f"""
+<body class="hub">
+<header class="nav"><div class="wrap"><a class="word" href="/">Tagthose GTM</a><span>Private, not indexed</span></div></header>
+<main class="wrap"><h1>Offer library</h1><p class="hub-p">One page per account. Open any of them to see what the client sees.</p><ul class="h-l">{items}</ul></main>
+</body>
+</html>
+"""
+
+
 def main():
-    for a in ACCOUNTS:
-        out = os.path.join(ROOT, a["slug"], "index.html")
+    for path, text in [(os.path.join(a["slug"], "index.html"), page(a)) for a in ACCOUNTS] + [("index.html", hub())]:
+        out = os.path.join(ROOT, path)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:
-            f.write(page(a))
-        print("wrote", os.path.relpath(out, ROOT))
+            f.write(text)
+        print("wrote", path)
 
 
 if __name__ == "__main__":

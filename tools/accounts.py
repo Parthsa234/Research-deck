@@ -367,7 +367,7 @@ ACCOUNTS = [
             ("Play 3", "From month 2", "Salesforce backlog and Agentforce", "Companies on Salesforce hiring an admin or developer.", "Starts once one case study exists."),
         ],
         "markets": ["United States", "Canada", "United Kingdom"],
-        "buyers": "VP Operations, Head of Sales Ops or RevOps, CTO, CIO; founders and CTOs for Play 2.",
+        "buyers": "VP Operations, Head of Sales Ops or RevOps, CTO, CIO; founders and CTOs of newly funded startups.",
         "messages": [
             ("Email · Play 1", "VP Operations at <v>Company</v>", "the 6 setter roles at <v>Company</v>",
              "Hi <v>Name</v>, saw <v>Company</v> is hiring six appointment setters.<br><br>Before you do: one AI voice-agent campaign we know of made 665 calls with an 81% connect rate, followed up on WhatsApp and wrote every outcome back to the CRM.<br><br>Worth testing on one queue before you hire all six?",
@@ -381,7 +381,7 @@ ACCOUNTS = [
         ],
         "card_title": "SQL card",
         "card": [("Who", "<v>Name</v>, VP Operations"), ("Company", "US lender · 220 staff"), ("Signal", "Hiring 6 appointment setters"),
-                 ("Play", "Play 1 · voice-agent pilot"), ("Asked for", "A pilot on one queue"), ("Thread", "Full conversation attached")],
+                 ("Offer", "Voice-agent pilot"), ("Asked for", "A pilot on one queue"), ("Thread", "Full conversation attached")],
         "timeline": [
             ("Setup and approval", 1, 2, "setup", "Two 30-min calls"),
             ("Play 1: voice agent, US and Canada", 3, 12, "live", "First SQLs"),

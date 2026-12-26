@@ -1,5 +1,5 @@
 """
-Shared slide content: who we are, what we deliver, client results.
+Shared page content: who we are, what we deliver, client results.
 
 Every figure here comes from the SparqLabs Case Study, Company and Pilot decks.
 Two clients in those decks asked for their names to be withheld: keep them withheld.
@@ -131,6 +131,9 @@ QUOTES = {
                    "FilterKing"),
 }
 
+CLIENTS = ["RouteElite", "HappyFolks", "MZ Media", "Zaap.ai", "WiseMango", "LetsUnbound", "FilterKing", "Workscape Designs",
+           "Sufix Tech", "Sales Vantage", "Think Macro", "Leap", "byeHotelier"]
+
 TEAM_LEADS = [("nishkarsh", "Nishkarsh Agarwal", "Founder and GTM Director"),
               ("dai", "Daï Bamenou", "COO and Operating Partner"),
               ("mubarak", "Mubarak Olanrewaju", "GTM Engineer, Delivery")]
@@ -138,11 +141,12 @@ TEAM_REST = [("parth", "Parth Sain"), ("abhishek", "Abhishek Mishra"), ("debanga
              ("lakshika", "Lakshika Nahar"), ("diya", "Diya Agarwal"), ("vineet", "Vineet Kumar"), ("mohit", "Mohit")]
 
 # Look and proof per account. Flat colours only, and none of SparqLabs' own (blue, teal, navy).
-#   main/on: the account colour and the text on it. ink: dark slides. tint: pale slides.
-#   hi: highlight on dark slides. deep: main, dark enough to be text on white.
+#   accent/on: buttons and the text on them. hi: links and highlights on the dark page.
+#   sky/sun/hills: the landscape, back to front.
 LOOK = {
     "formidium": {
-        "main": "#a3262a", "on": "#ffffff", "ink": "#2a0a0c", "tint": "#f9e6e1", "hi": "#ffc857", "deep": "#a3262a",
+        "hero": "Meet new funds the week they file",
+        "accent": "#56752f", "on": "#ffffff", "hi": "#bcd088", "sky": "#e8cf9b", "sun": "#f8eed4", "hills": ["#a9b56a", "#7c9447", "#4f6c31", "#2c4420"],
         "glyph": "doc", "world": "fund managers", "mark": "fund",
         "proof_title": "Reaching firms right after they raise is something we've already done.",
         "cases": [("mz", "Funding was the trigger, as a Form D is for you. One lane went straight to investment firms."),
@@ -151,7 +155,8 @@ LOOK = {
         "quote": "filterking",
     },
     "vcp": {
-        "main": "#ffc21a", "on": "#17130a", "ink": "#17130a", "tint": "#fff1c7", "hi": "#ffc21a", "deep": "#7a5600",
+        "hero": "Meet founders before the round",
+        "accent": "#f0b429", "on": "#17130a", "hi": "#f3c55c", "sky": "#f6c67a", "sun": "#ffe9bd", "hills": ["#dc9140", "#ab6229", "#703e1d", "#3b2214"],
         "glyph": "person", "world": "founders and operators", "mark": "founder",
         "proof_title": "Founders do reply, when the first line is about them.",
         "cases": [("mz", "43,858 founders and leaders contacted, with the funding round as the reason to write."),
@@ -160,7 +165,8 @@ LOOK = {
         "quote": "happyfolks",
     },
     "lucidya": {
-        "main": "#f4672f", "on": "#2b1408", "ink": "#2b1408", "tint": "#ffe8dc", "hi": "#ff8f5e", "deep": "#ad3b0c",
+        "hero": "Meet Gulf CX buyers when it counts",
+        "accent": "#b94a2a", "on": "#ffffff", "hi": "#f0a68a", "sky": "#f3c6b3", "sun": "#fff1e4", "hills": ["#e09a7c", "#c4694f", "#8f3f38", "#4f2226"],
         "glyph": "bubble", "world": "Gulf brands", "mark": "brand",
         "proof_title": "Knowing which tool a buyer already runs nearly doubled the replies.",
         "cases": [("sufix", "The tool in use was the signal: 7.21% against 3.92% for the general list. We'd do the same with Western listening tools."),
@@ -169,12 +175,13 @@ LOOK = {
         "quote": "happyfolks",
     },
     "creware": {
-        "main": "#8c1d78", "on": "#ffffff", "ink": "#290723", "tint": "#f8e3f4", "hi": "#ffb52e", "deep": "#8c1d78",
+        "hero": "International clients, booked for you",
+        "accent": "#7d479a", "on": "#ffffff", "hi": "#d2abe2", "sky": "#dcc3e8", "sun": "#f7eafb", "hills": ["#b184c4", "#83509b", "#553068", "#2e1a3a"],
         "glyph": "wave", "world": "US, UK and Canadian companies", "mark": "company",
         "proof_title": "We've sold services on hiring, funding and tool signals.",
-        "cases": [("mz", "Funded founders, the buyers in your Play 2. The reworked funded lane replied at 6.11%."),
+        "cases": [("mz", "Funded founders, the buyers for your product builds. The reworked funded lane replied at 6.11%."),
                   ("sufix", "Outsourced services sold to US companies, which is your position too."),
-                  ("salesvantage", "Hiring as the signal, the same trigger as your Play 1.")],
+                  ("salesvantage", "Hiring as the signal, the same trigger as your voice-agent lane.")],
         "quote": "routeelite",
     },
 }
